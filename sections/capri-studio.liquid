@@ -1,0 +1,17 @@
+{% if template.suffix == 'studio' and theme.role != 'main' %}
+  {{ 'capri-studio.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'capri-studio.js' | asset_url }}" defer="defer"></script>
+  <div id="capri-studio" class="page-width center" style="padding-block: 12vh">
+    <h1>{{ section.settings.title | escape }}</h1>
+    <label for="studio-folder">Select the extracted CAPRI preview folder containing branding, models and products.</label>
+    <p><input id="studio-folder" type="file" webkitdirectory multiple accept=".png"></p>
+    <p role="status">Images load in this tab only. Refresh to clear.</p>
+  </div>
+{% endif %}
+{% schema %}
+{
+  "name": "CAPRI private preview",
+  "enabled_on": {"templates": ["index"]},
+  "settings": [{"type":"text","id":"title","label":"Title","default":"Collection preview"}]
+}
+{% endschema %}

@@ -130,6 +130,7 @@
       <div
         class="slideshow__slide grid__item grid--1-col slider__slide"
         id="Slide-{{ section.id }}-{{ forloop.index }}"
+        {% if template.suffix == "studio" %}data-cover="{{ block.id }}"{% endif %}
         {% if block.settings.film != blank and section.settings.slide_height == 'adapt_image' %}
           style="aspect-ratio: {{ block.settings.film.aspect_ratio }}"
         {% endif %}

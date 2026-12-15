@@ -1,0 +1,176 @@
+{
+  "sections": {
+    "studio": {
+      "type": "capri-studio",
+      "settings": {}
+    },
+    "campaign": {
+      "type": "slideshow",
+      "settings": {
+        "slide_height": "screen",
+        "show_text_below": false,
+        "slider_visual": "counter"
+      },
+      "blocks": {
+        "ink": {
+          "type": "slide",
+          "settings": {
+            "heading": "Form in motion",
+            "subheading": "01 / 02   \u2014   Studio preview",
+            "button_label": "Explore the collection \u2193",
+            "link": "#lineup",
+            "show_text_box": false,
+            "box_align": "middle-left",
+            "text_alignment": "left",
+            "text_alignment_mobile": "left",
+            "image_overlay_opacity": 0
+          }
+        },
+        "chalk": {
+          "type": "slide",
+          "settings": {
+            "heading": "In reverse",
+            "subheading": "02 / 02   \u2014   Back details",
+            "button_label": "Explore the collection \u2193",
+            "link": "#lineup",
+            "show_text_box": false,
+            "box_align": "middle-left",
+            "text_alignment": "left",
+            "text_alignment_mobile": "left",
+            "image_overlay_opacity": 0
+          }
+        }
+      },
+      "block_order": [
+        "ink",
+        "chalk"
+      ]
+    },
+    "lineup": {
+      "type": "capri-stories",
+      "settings": {
+        "heading": "The rotation",
+        "columns": 3,
+        "gap": 6,
+        "spacing": 36
+      },
+      "blocks": {
+        "long": {
+          "type": "frame",
+          "settings": {
+            "title": "Long sleeve / Black",
+            "crop": "1"
+          }
+        },
+        "tee": {
+          "type": "frame",
+          "settings": {
+            "title": "T-shirt / White",
+            "crop": "1"
+          }
+        },
+        "darktee": {
+          "type": "frame",
+          "settings": {
+            "title": "T-shirt / Black",
+            "crop": "1"
+          }
+        },
+        "short": {
+          "type": "frame",
+          "settings": {
+            "title": "Shorts / Black + Volt",
+            "crop": "1"
+          }
+        },
+        "ice": {
+          "type": "frame",
+          "settings": {
+            "title": "Shorts / White + Lilac",
+            "crop": "1"
+          }
+        },
+        "set": {
+          "type": "frame",
+          "settings": {
+            "title": "Shorts / Black",
+            "crop": "1"
+          }
+        }
+      },
+      "block_order": [
+        "long",
+        "tee",
+        "darktee",
+        "short",
+        "ice",
+        "set"
+      ]
+    },
+    "looks": {
+      "type": "capri-stories",
+      "settings": {
+        "heading": "On body",
+        "columns": 2,
+        "gap": 6,
+        "spacing": 36
+      },
+      "blocks": {
+        "night": {
+          "type": "frame",
+          "settings": {
+            "title": "01   /   Black",
+            "crop": "1"
+          }
+        },
+        "day": {
+          "type": "frame",
+          "settings": {
+            "title": "02   /   White",
+            "crop": "1"
+          }
+        }
+      },
+      "block_order": [
+        "night",
+        "day"
+      ]
+    },
+    "details": {
+      "type": "capri-stories",
+      "settings": {
+        "heading": "Reverse details",
+        "columns": 2,
+        "gap": 6,
+        "spacing": 36
+      },
+      "blocks": {
+        "volt": {
+          "type": "frame",
+          "settings": {
+            "title": "Volt",
+            "crop": "1"
+          }
+        },
+        "lilac": {
+          "type": "frame",
+          "settings": {
+            "title": "Lilac",
+            "crop": "1"
+          }
+        }
+      },
+      "block_order": [
+        "volt",
+        "lilac"
+      ]
+    }
+  },
+  "order": [
+    "studio",
+    "campaign",
+    "lineup",
+    "looks",
+    "details"
+  ]
+}
