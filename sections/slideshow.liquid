@@ -136,6 +136,14 @@
                 assign fetch_priority = 'high'
               endif
             -%}
+            {%- if block.settings.mobile_image != blank -%}
+              <picture class="capri-picture">
+                <source
+                  media="(max-width: 749px)"
+                  srcset="{{ block.settings.mobile_image | image_url: width: 750 }} 750w, {{ block.settings.mobile_image | image_url: width: 1500 }} 1500w"
+                  sizes="100vw"
+                >
+            {%- endif -%}
             {%- if forloop.first %}
               {{
                 block.settings.image
@@ -149,6 +157,11 @@
                 | image_tag: loading: 'lazy', height: height, sizes: sizes, widths: widths
               }}
             {%- endif -%}
+            {%- if block.settings.mobile_image != blank -%}
+              </picture>
+            {%- endif -%}
+          {%- elsif section.settings.slide_height == 'screen' -%}
+            <div class="capri-backdrop color-{{ block.settings.color_scheme }}"></div>
           {%- else -%}
             {%- assign placeholder_slide = forloop.index | modulo: 2 -%}
             {%- if placeholder_slide == 1 -%}
@@ -291,6 +304,10 @@
       "id": "slide_height",
       "options": [
         {
+          "value": "screen",
+          "label": "Full screen"
+        },
+        {
           "value": "adapt_image",
           "label": "t:sections.slideshow.settings.slide_height.options__1.label"
         },
@@ -390,6 +407,11 @@
       "name": "t:sections.slideshow.blocks.slide.name",
       "limit": 5,
       "settings": [
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile crop (requires main image)"
+        },
         {
           "type": "image_picker",
           "id": "image",

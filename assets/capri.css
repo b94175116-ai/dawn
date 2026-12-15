@@ -1,0 +1,154 @@
+/* Keep the merchant's font families, scales and scheme contrast. */
+.capri-mark {
+  display: block;
+  font: italic 900 min(var(--mark-size), 9vw)/1 var(--font-heading-family);
+  letter-spacing: -0.075em;
+  padding-inline-end: 0.12em;
+  overflow-wrap: anywhere;
+}
+
+.header .header__menu-item,
+.header .mega-menu__link--level-2,
+.button:not(.button--tertiary),
+.product-form .product-form__submit {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+}
+
+.header .header__icons {
+  align-items: center;
+}
+
+.collection .title,
+.collection-hero .collection-hero__title,
+.product .product__title h1,
+.capri-stories :is(h2, h3),
+.banner--screen .banner__heading {
+  text-transform: uppercase;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+}
+
+.slideshow.banner--screen .slideshow__slide {
+  min-height: 100vh;
+  min-height: calc(100svh - var(--header-height, 0px));
+}
+
+.banner--screen .slideshow__text-wrapper {
+  flex: 1;
+}
+
+.banner--screen .slideshow__text.banner__box {
+  max-width: 100%;
+}
+
+.banner--screen .banner__heading.hxxl {
+  font-size: calc(var(--font-heading-scale) * clamp(4rem, 15vw, 23rem));
+  letter-spacing: -0.075em;
+  line-height: 0.96;
+}
+
+.slideshow__media .capri-picture img,
+.capri-frame__media > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 749px) {
+  .banner--screen.banner--mobile-bottom .slideshow__media {
+    height: 100vh;
+    height: calc(100svh - var(--header-height, 0px));
+  }
+
+  .banner--screen .banner__box {
+    padding-inline: 1.5rem;
+  }
+
+  .header .capri-mark {
+    font-size: min(var(--mark-size), 7vw);
+  }
+}
+
+.product-grid .card__heading {
+  font-size: calc(var(--font-heading-scale) * 1.45rem);
+  letter-spacing: -0.015em;
+}
+
+.product-grid .card-information .price {
+  font-size: 1.35rem;
+  letter-spacing: 0;
+}
+
+.product .product__title h1 {
+  font-size: calc(var(--font-heading-scale) * clamp(3rem, 3.4vw, 6rem));
+}
+
+.product .product-form__input--pill input[type='radio'] + label {
+  min-width: 5rem;
+  padding: 1.4rem;
+  letter-spacing: 0;
+}
+
+.product .product__description {
+  border-top: 1px solid rgba(var(--color-foreground), 0.2);
+  padding-top: 2rem;
+  max-width: 65ch;
+}
+
+.capri-stories {
+  padding-block: var(--space);
+}
+
+.capri-stories__grid {
+  display: grid;
+  gap: max(2.4rem, var(--gap)) var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 750px) {
+  .capri-stories__grid {
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  }
+}
+
+.capri-frame--wide {
+  grid-column: 1 / -1;
+}
+
+.capri-frame__media {
+  aspect-ratio: var(--crop);
+  overflow: hidden;
+}
+
+.capri-frame h3 {
+  margin: 1.6rem 0 0;
+}
+
+.capri-frame .rte {
+  max-width: 65ch;
+  margin-top: 1rem;
+}
+
+.capri-stories:not(.page-width) :is(h2, h3, .rte) {
+  padding-inline: clamp(1.5rem, 3vw, 5rem);
+}
+
+.capri-frame a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .capri-frame__media img {
+    transition: transform 480ms ease-out;
+  }
+
+  .capri-frame:hover img {
+    transform: scale(1.025);
+  }
+}

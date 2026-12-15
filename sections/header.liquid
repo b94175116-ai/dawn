@@ -205,7 +205,13 @@
             }}
           </div>
         {%- else -%}
-          <span class="h2">{{ shop.name }}</span>
+          {%- if section.settings.wordmark != blank -%}
+            <span class="capri-mark" style="--mark-size: {{ settings.logo_width | divided_by: 3.2 }}px">
+              {{- section.settings.wordmark | escape -}}
+            </span>
+          {%- else -%}
+            <span class="h2">{{ shop.name | escape }}</span>
+          {%- endif -%}
         {%- endif -%}
       </a>
       {%- if request.page_type == 'index' -%}
@@ -248,7 +254,13 @@
             }}
           </div>
         {%- else -%}
-          <span class="h2">{{ shop.name }}</span>
+          {%- if section.settings.wordmark != blank -%}
+            <span class="capri-mark" style="--mark-size: {{ settings.logo_width | divided_by: 3.2 }}px">
+              {{- section.settings.wordmark | escape -}}
+            </span>
+          {%- else -%}
+            <span class="h2">{{ shop.name | escape }}</span>
+          {%- endif -%}
         {%- endif -%}
       </a>
       {%- if request.page_type == 'index' -%}
@@ -504,6 +516,12 @@
   "class": "section-header",
   "max_blocks": 3,
   "settings": [
+    {
+      "type": "text",
+      "id": "wordmark",
+      "label": "Wordmark when no logo is uploaded",
+      "info": "Use the theme logo width to resize it. Leave blank for the store name."
+    },
     {
       "type": "select",
       "id": "logo_position",
