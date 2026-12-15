@@ -49,7 +49,7 @@
   <div class="color-{{ section.settings.color_scheme }}">
     <div
       class="capri-stories{% unless section.settings.full_width %} page-width{% endunless %}"
-      style="--columns: {{ section.settings.columns }}; --gap: {{ section.settings.gap }}px; --space: {{ section.settings.spacing }}px"
+      style="--mobile-space: {{ section.settings.mobile_space }}px; --columns: {{ section.settings.columns }}; --gap: {{ section.settings.gap }}px; --space: {{ section.settings.spacing }}px"
     >
       {%- if section.settings.heading != blank -%}
         <h2 class="h1">{{ section.settings.heading | escape }}</h2>
@@ -65,6 +65,7 @@
   "tag": "section",
   "disabled_on": { "groups": ["header", "footer"] },
   "settings": [
+    {"type": "range", "id": "mobile_space", "label": "Mobile vertical padding (px)", "default": 20, "min": 0, "max": 100, "step": 4},
     { "type": "text", "id": "heading", "label": "Section heading" },
     { "type": "color_scheme", "id": "color_scheme", "label": "Colors", "default": "scheme-1" },
     { "type": "checkbox", "id": "full_width", "label": "Full width", "default": true },
@@ -104,6 +105,9 @@
     }
   ],
   "presets": [
+    {"name": "CAPRI categories", "blocks": [{"type": "frame"}, {"type": "frame"}, {"type": "frame"}], "settings": {"columns": 3}},
+    {"name": "CAPRI split campaign", "blocks": [{"type": "frame"}, {"type": "frame"}], "settings": {"gap": 0}},
+    {"name": "CAPRI editorial trio", "blocks": [{"type": "frame"}, {"type": "frame"}, {"type": "frame"}], "settings": {"columns": 3, "gap": 16}},
     { "name": "CAPRI lookbook", "blocks": [{ "type": "frame" }, { "type": "frame" }] },
     { "name": "CAPRI editorial", "settings": { "columns": 1, "full_width": false, "heading_size": "h1" }, "blocks": [{ "type": "frame", "settings": { "crop": "16 / 9" } }] }
   ]

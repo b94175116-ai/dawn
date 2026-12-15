@@ -66,6 +66,7 @@
     {{ content_for_header }}
 
     {%- liquid
+      assign menu_font = settings.type_body_font | font_modify: 'weight', settings.nav_weight
       assign body_font_bold = settings.type_body_font | font_modify: 'weight', 'bold'
       assign body_font_italic = settings.type_body_font | font_modify: 'style', 'italic'
       assign body_font_bold_italic = body_font_bold | font_modify: 'style', 'italic'
@@ -73,6 +74,9 @@
 
     {% style %}
       {{ settings.type_body_font | font_face: font_display: 'swap' }}
+      {% if menu_font and settings.nav_weight == '500' %}
+        {{ menu_font | font_face: font_display: 'swap' }}
+      {% endif %}
       {{ body_font_bold | font_face: font_display: 'swap' }}
       {{ body_font_italic | font_face: font_display: 'swap' }}
       {{ body_font_bold_italic | font_face: font_display: 'swap' }}
@@ -126,6 +130,16 @@
       :root {
         --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
         --font-body-style: {{ settings.type_body_font.style }};
+        --nav-size: {{ settings.nav_size }}px;
+        --copy-size: {{ settings.copy_size }}px;
+        --title-size: {{ settings.title_size }}px;
+        --price-size: {{ settings.price_size }}px;
+        --foot-size: {{ settings.foot_size }}px;
+        --tracking: {{ settings.tracking | divided_by: 1000.0 }}em;
+        --nav-tracking: {{ settings.nav_tracking | divided_by: 1000.0 }}em;
+        --nav-weight: {{ settings.nav_weight }};
+        --photo-bg: {{ settings.photo_bg }};
+        --rule: {{ settings.rule }};
         --font-body-weight: {{ settings.type_body_font.weight }};
         --font-body-weight-bold: {{ settings.type_body_font.weight | plus: 300 | at_most: 1000 }};
 
@@ -320,9 +334,10 @@
       }
     </script>
     {{ 'capri.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'capri.js' | asset_url }}" defer="defer"></script>
   </head>
 
-  <body class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
+  <body data-capri="phase-2" class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
     <a class="skip-to-content-link button visually-hidden" href="#MainContent">
       {{ 'accessibility.skip_to_text' | t }}
     </a>

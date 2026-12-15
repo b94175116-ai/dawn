@@ -1,0 +1,30 @@
+{% doc %}
+  Optional product card details.
+  @param {product} product - Card product
+  @param {boolean} [secondary] - A second image was rendered
+{% enddoc %}
+{% if settings.new_label != blank and settings.new_tag != blank and product.tags contains settings.new_tag %}
+  <span class="capri-new">{{ settings.new_label | escape }}</span>
+{% endif %}
+{% if settings.chips %}
+  {% for option in product.options_with_values %}
+    {% assign chip_count = option.values | map: 'swatch' | compact | size %}
+    {% if chip_count > 0 %}
+      <ul class="capri-chips list-unstyled" aria-label="{{ option.name | escape }}">
+        {% for value in option.values %}
+          {% if value.swatch %}
+            <li>
+              {% render 'swatch', swatch: value.swatch, shape: 'square' %}
+              <span class="visually-hidden">{{ value | escape }}</span>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endfor %}
+{% endif %}
+{% if settings.swap and secondary and product.media[1] %}
+  <button type="button" class="capri-swap" aria-pressed="false" aria-label="{{ 'products.product.media.load_image' | t: index: 2 | escape }} — {{ product.title | escape }}">
+    <span aria-hidden="true">⇄</span>
+  </button>
+{% endif %}

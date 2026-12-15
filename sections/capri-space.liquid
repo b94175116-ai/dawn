@@ -1,0 +1,23 @@
+<div
+  class="capri-space{% unless section.settings.full %} page-width{% endunless %}"
+  aria-hidden="true"
+  style="--mobile-space: {{ section.settings.mobile }}px; padding-block: {{ section.settings.desktop }}px"
+>
+  {% if section.settings.line %}
+    <div style="border-top: 1px solid {{ section.settings.color | default: settings.rule }}"></div>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "CAPRI spacer and divider",
+  "settings": [
+    { "type": "range", "id": "desktop", "label": "Desktop padding per side", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 32 },
+    { "type": "range", "id": "mobile", "label": "Mobile padding per side", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 16 },
+    { "type": "checkbox", "id": "line", "label": "Divider", "default": true },
+    { "type": "checkbox", "id": "full", "label": "Full width", "default": false },
+    { "type": "color", "id": "color", "label": "Override divider color" }
+  ],
+  "presets": [{ "name": "CAPRI spacer and divider" }]
+}
+{% endschema %}

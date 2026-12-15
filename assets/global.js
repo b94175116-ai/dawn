@@ -890,7 +890,8 @@ class SlideshowComponent extends SliderComponent {
       this.sliderAutoplayButton = this.querySelector('.slideshow__autoplay');
       this.sliderAutoplayButton.addEventListener('click', this.autoPlayToggle.bind(this));
       this.autoplayButtonIsSetToPlay = true;
-      this.play();
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.autoPlayToggle();
+      else this.play();
     } else {
       this.reducedMotion.matches || this.announcementBarArrowButtonWasClicked ? this.pause() : this.play();
     }
@@ -1006,7 +1007,7 @@ class SlideshowComponent extends SliderComponent {
 
   setSlideVisibility(event) {
     this.sliderItemsToShow.forEach((item, index) => {
-      const linkElements = item.querySelectorAll('a');
+      const linkElements = item.querySelectorAll('a, .capri-play');
       if (index === this.currentPage - 1) {
         if (linkElements.length)
           linkElements.forEach((button) => {

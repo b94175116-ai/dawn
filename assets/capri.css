@@ -27,7 +27,7 @@
 .capri-stories :is(h2, h3),
 .banner--screen .banner__heading {
   text-transform: uppercase;
-  letter-spacing: -0.045em;
+  letter-spacing: var(--tracking);
   line-height: 1.04;
   overflow-wrap: anywhere;
 }
@@ -70,17 +70,17 @@
   }
 
   .header .capri-mark {
-    font-size: min(var(--mark-size), 7vw);
+    font-size: min(calc(var(--mobile-logo) / 3.2), 8vw);
   }
 }
 
 .product-grid .card__heading {
-  font-size: calc(var(--font-heading-scale) * 1.45rem);
+  font-size: calc(var(--font-heading-scale) * var(--title-size));
   letter-spacing: -0.015em;
 }
 
 .product-grid .card-information .price {
-  font-size: 1.35rem;
+  font-size: var(--price-size);
   letter-spacing: 0;
 }
 
@@ -150,5 +150,227 @@
 
   .capri-frame:hover img {
     transform: scale(1.025);
+  }
+}
+
+body[data-capri] {
+  font-size: calc(var(--copy-size) * var(--font-body-scale));
+  letter-spacing: normal;
+}
+
+.header .header__inline-menu .header__menu-item,
+.header .header__inline-menu .mega-menu__link--level-2 {
+  font-size: var(--nav-size);
+  font-weight: var(--nav-weight);
+  letter-spacing: var(--nav-tracking);
+}
+
+.header-wrapper .header {
+  min-height: var(--bar);
+}
+
+.header__heading-logo.capri-svg {
+  object-fit: contain;
+}
+
+.no-count .cart-count-bubble {
+  display: none;
+}
+
+/* Only overlay campaigns. Keep menus and search on solid surfaces. */
+body:has(#MainContent > :first-child slideshow-component) .section-header:has(.capri-overlay) {
+  margin-bottom: calc(-1 * var(--header-height, var(--capri-bar, 72px)));
+}
+
+body:has(.capri-overlay) #MainContent > :first-child .banner--screen .slideshow__slide {
+  min-height: 100svh;
+  padding-top: var(--header-height, 72px);
+}
+
+body:has(#MainContent > :first-child slideshow-component)
+  .section-header:not(.scrolled-past-header) .capri-overlay:not(:has(details[open])) {
+  background: transparent;
+  border-color: transparent;
+  --color-foreground: var(--overlay-ink);
+}
+
+.header .header__menu-item:hover {
+  text-underline-offset: 0.5rem;
+}
+
+.collection .title,
+.collection-hero .collection-hero__title,
+.capri-stories h2,
+.rich-text .rich-text__heading.h1 {
+  font-size: calc(var(--font-heading-scale) * clamp(2.4rem, 3vw, 4rem));
+}
+
+.footer .footer__content-bottom,
+.footer .footer-block__details-content .list-menu__item--link,
+.footer .copyright__content {
+  font-size: var(--foot-size);
+}
+
+.capri-signature {
+  font-family: var(--font-heading-family);
+  font-weight: var(--font-heading-weight);
+  letter-spacing: var(--tracking);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.capri-edge.collection {
+  padding-inline: 0;
+  max-width: none;
+}
+
+.product-grid .card__inner:has(.card__media),
+.product-grid .card__media {
+  background: var(--photo-bg);
+}
+
+.capri-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.6rem;
+}
+
+.capri-chips .swatch {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--swatch--background);
+  background-size: cover;
+  outline: 1px solid rgba(var(--color-foreground), 0.2);
+}
+
+.capri-new {
+  font-size: 1.2rem;
+  text-transform: uppercase;
+}
+
+.capri-swap {
+  display: none;
+}
+
+.slideshow__media video {
+  object-fit: cover;
+}
+
+.slideshow__text-wrapper .banner__heading,
+.slideshow__text-wrapper .banner__text {
+  color: var(--campaign-text, rgb(var(--color-foreground)));
+}
+
+.slideshow__slide:has(.capri-cover) .slideshow__text-wrapper {
+  pointer-events: none;
+}
+
+.slideshow__slide .capri-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  outline-offset: -0.5rem;
+}
+
+.capri-play,
+.capri-swap {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-foreground));
+  border: 1px solid currentColor;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.capri-play {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+}
+
+slideshow-component[data-quiet]:not(:focus-within) .slideshow__controls {
+  position: absolute;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  slideshow-component[data-fade] .slider {
+    scroll-behavior: auto;
+  }
+
+  slideshow-component[data-fade] .slideshow__slide[aria-hidden='false'] {
+    animation: capri-fade var(--fade-time) ease-out;
+  }
+
+  .cart-count-bubble {
+    animation: capri-fade 180ms ease-out;
+  }
+
+  .header__menu-item,
+  .capri-overlay {
+    transition: color 180ms ease, background-color 180ms ease;
+  }
+}
+
+@keyframes capri-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 989px) {
+  .header-wrapper .header {
+    min-height: var(--mobile-bar);
+  }
+
+  .header .header__heading-logo {
+    width: min(var(--mobile-logo), 30vw);
+    height: auto;
+  }
+
+  .capri-stories,
+  .capri-space,
+  slideshow-component[style] {
+    padding-block: var(--mobile-space) !important;
+  }
+
+  .capri-swap {
+    display: block;
+    position: relative;
+    margin-block: 0.5rem;
+  }
+
+  .card-wrapper:has(.capri-swap[aria-pressed='true']) .media.media--hover-effect img + img,
+  .card-wrapper:has(.capri-swap[aria-pressed='false']) .media.media--hover-effect img:first-child {
+    opacity: 1;
+  }
+
+  .card-wrapper:has(.capri-swap[aria-pressed='false']) .media.media--hover-effect img + img {
+    opacity: 0;
+  }
+}
+
+.slideshow .capri-empty {
+  pointer-events: none;
+  padding: 0;
+}
+
+@media (max-width: 749px) {
+  .slideshow__media .capri-picture img {
+    object-position: var(--mobile-focus) !important;
+  }
+}
+
+@media (max-width: 374px) {
+  .header-wrapper .header {
+    padding-inline: 0.8rem;
+  }
+
+  .header .capri-mark {
+    font-size: min(calc(var(--mobile-logo) / 3.2), 7vw);
   }
 }

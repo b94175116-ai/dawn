@@ -298,11 +298,14 @@
       </div>
     </div>
     <div class="footer__content-bottom-wrapper page-width{% if section.settings.enable_country_selector == false and section.settings.enable_language_selector == false %} footer__content-bottom-wrapper--center{% endif %}">
+      {% if section.settings.signature != blank %}
+        <div class="capri-signature" style="font-size: {{ section.settings.signature_size }}px">{{ section.settings.signature | escape }}</div>
+      {% endif %}
       <div class="footer__copyright caption">
         <small class="copyright__content"
-          >&copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: routes.root_url -}}
+          >&copy; {{ 'now' | date: '%Y' }}, {{ section.settings.copyright | default: shop.name | escape | link_to: routes.root_url -}}
         </small>
-        <small class="copyright__content">{{ powered_by_link }}</small>
+        {% if section.settings.credit %}<small class="copyright__content">{{ powered_by_link }}</small>{% endif %}
         {%- if section.settings.show_policy -%}
           <ul class="policies list-unstyled">
             {%- for policy in shop.policies -%}
@@ -424,6 +427,10 @@
     }
   ],
   "settings": [
+    {"type": "text", "id": "signature", "label": "Wordmark"},
+    {"type": "range", "id": "signature_size", "label": "Wordmark size (px)", "default": 36, "min": 16, "max": 100, "step": 2},
+    {"type": "text", "id": "copyright", "label": "Copyright name override"},
+    {"type": "checkbox", "id": "credit", "label": "Show Shopify credit", "default": false},
     {
       "type": "color_scheme",
       "id": "color_scheme",
