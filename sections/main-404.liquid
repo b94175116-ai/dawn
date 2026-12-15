@@ -17,7 +17,16 @@
   <h1 class="title">
     {{ 'templates.404.title' | t }}
   </h1>
-  <a href="{{ routes.all_products_collection_url }}" class="button">
+  <a href="{{ section.settings.destination | default: routes.all_products_collection_url | escape }}" class="button">
     {{ 'general.continue_shopping' | t }}
   </a>
 </div>
+
+{% schema %}
+{
+  "name": "404",
+  "settings": [
+    { "type": "url", "id": "destination", "label": "Continue shopping destination" }
+  ]
+}
+{% endschema %}

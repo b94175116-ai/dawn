@@ -1362,6 +1362,7 @@
   {
     "name": "t:settings_schema.search_input.name",
     "settings": [
+      {"type": "link_list", "id": "suggestions", "label": "Suggested links", "info": "Up to six links for empty searches and no results."},
       {
         "type": "checkbox",
         "id": "predictive_search_enabled",
@@ -1428,6 +1429,11 @@
         "label": "t:settings_schema.cart.settings.show_vendor.label",
         "default": false
       },
+      {"type": "text", "id": "empty_bag", "label": "Empty bag message"},
+      {"type": "checkbox", "id": "bag_return", "label": "Show continue shopping in bag", "default": true},
+      {"type": "checkbox", "id": "bag_empty_link", "label": "Show empty bag link", "default": true},
+      {"type": "url", "id": "bag_url", "label": "Shopping destination", "info": "Defaults to all products."},
+      {"type": "text", "id": "bag_label", "label": "Shopping link label"},
       {
         "type": "checkbox",
         "id": "show_cart_note",

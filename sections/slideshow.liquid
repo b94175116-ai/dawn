@@ -25,6 +25,19 @@
   {%- endstyle -%}
 {%- endif -%}
 
+{% liquid
+  assign display_campaign = true
+  if section.settings.hide_blank and request.design_mode == false
+    assign display_campaign = false
+    for slide in section.blocks
+      if slide.settings.image != blank or slide.settings.film != blank or slide.settings.heading != blank or slide.settings.subheading != blank or slide.settings.button_label != blank or slide.settings.second_label != blank
+        assign display_campaign = true
+        break
+      endif
+    endfor
+  endif
+%}
+{% if display_campaign %}
 <slideshow-component
   style="--fade-time: {{ section.settings.duration }}ms; --mobile-space: {{ section.settings.mobile_space }}px; padding-block: {{ section.settings.space }}px"
   {% if section.settings.fade %}data-fade{% endif %}
@@ -140,7 +153,7 @@
                 assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
               endif
               assign fetch_priority = 'auto'
-              if section.index == 1
+              if section.index == 1 and forloop.first
                 assign fetch_priority = 'high'
               endif
             -%}
@@ -299,6 +312,7 @@
     </div>
   {%- endif -%}
 </slideshow-component>
+{% endif %}
 
 {%- if request.design_mode -%}
   <script src="{{ 'theme-editor.js' | asset_url }}" defer="defer"></script>
@@ -313,6 +327,7 @@
     "groups": ["header", "footer"]
   },
   "settings": [
+    {"type": "checkbox", "id": "hide_blank", "label": "Hide unconfigured campaign", "default": false},
     {"type": "checkbox", "id": "fade", "label": "Fade between slides", "default": true},
     {"type": "range", "id": "duration", "label": "Fade duration (ms)", "default": 450, "min": 100, "max": 1000, "step": 50},
     {"type": "checkbox", "id": "controls", "label": "Show controls (always available on focus and autoplay)", "default": true},

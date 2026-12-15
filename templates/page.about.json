@@ -1,0 +1,36 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    },
+    "editorial": {
+      "type": "capri-stories",
+      "settings": {
+        "columns": 2,
+        "full_width": true
+      },
+      "blocks": {
+        "first": {
+          "type": "frame",
+          "settings": {}
+        },
+        "second": {
+          "type": "frame",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "first",
+        "second"
+      ]
+    }
+  },
+  "order": [
+    "main",
+    "editorial"
+  ]
+}

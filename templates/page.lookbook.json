@@ -1,0 +1,61 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "padding_top": 28,
+        "padding_bottom": 28,
+        "wide": true
+      }
+    },
+    "editorial": {
+      "type": "capri-stories",
+      "settings": {
+        "columns": 2,
+        "full_width": true
+      },
+      "blocks": {
+        "first": {
+          "type": "frame",
+          "settings": {}
+        },
+        "second": {
+          "type": "frame",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "first",
+        "second"
+      ]
+    },
+    "opening": {
+      "type": "slideshow",
+      "disabled": true,
+      "settings": {
+        "slide_height": "screen",
+        "show_text_below": false,
+        "hide_blank": true
+      },
+      "blocks": {
+        "cover": {
+          "type": "slide",
+          "settings": {
+            "heading": "",
+            "subheading": "",
+            "button_label": "",
+            "show_text_box": false
+          }
+        }
+      },
+      "block_order": [
+        "cover"
+      ]
+    }
+  },
+  "order": [
+    "opening",
+    "main",
+    "editorial"
+  ]
+}

@@ -450,3 +450,186 @@ slideshow-component[data-quiet]:not(:focus-within) .slideshow__controls {
   text-transform: uppercase;
   letter-spacing: var(--tracking);
 }
+
+/* Service pages, search and bag */
+.capri-page .main-page-title,
+.template-404 .title,
+.template-search__header h1,
+cart-items .title,
+.cart__warnings .cart__empty-text,
+.cart-drawer .cart__empty-text,
+.cart-drawer .drawer__heading {
+  margin-top: 0;
+  text-transform: uppercase;
+  font-size: calc(var(--font-heading-scale) * clamp(2.6rem, 4vw, 5.6rem));
+  letter-spacing: var(--tracking);
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+}
+
+.capri-page .rte {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+
+.capri-page .rte img {
+  max-width: 100%;
+  height: auto;
+}
+
+.capri-page .rte table {
+  margin-block: 1rem;
+  min-width: min(100%, 48rem);
+}
+
+.header__inline-menu,
+.header__inline-menu li,
+.menu-drawer__navigation,
+.menu-drawer__menu li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.header__inline-menu .header__menu-item,
+.menu-drawer .menu-drawer__menu-item,
+.header__inline-menu .mega-menu__link,
+.capri-suggestions .link {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.capri-suggestions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  margin: 1.5rem auto;
+}
+
+.capri-suggestions .link,
+.capri-return {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--nav-size);
+  font-weight: var(--nav-weight);
+  letter-spacing: var(--nav-tracking);
+  text-transform: uppercase;
+  text-underline-offset: 0.4rem;
+}
+
+.header__search form.search {
+  position: relative;
+}
+
+.header__search .capri-suggestions {
+  position: absolute;
+  inset: 100% 0 auto;
+  margin: 0;
+  padding: 1rem 1.5rem;
+  justify-content: start;
+  background: rgb(var(--color-background));
+  border-bottom: 1px solid var(--rule);
+  max-height: 50svh;
+  overflow-y: auto;
+  z-index: 2;
+}
+
+.header__search form:has(input[type='search']:not(:placeholder-shown)) .capri-suggestions,
+.header__search predictive-search[open] .capri-suggestions {
+  display: none;
+}
+
+.template-search.template-search--empty,
+.template-404.page-margin,
+cart-items.is-empty .cart__warnings {
+  padding-block: clamp(5rem, 9vw, 12rem);
+  margin-block: 0;
+}
+
+.template-search .template-search__header {
+  margin-bottom: 0;
+}
+
+.template-search .template-search__header [role='status'] {
+  margin: 2rem auto;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.predictive-search .predictive-search__image {
+  background: var(--photo-bg);
+  object-fit: contain;
+}
+
+.cart-drawer .drawer__heading,
+.cart-drawer .cart__empty-text {
+  font-size: calc(var(--font-heading-scale) * 2.6rem);
+}
+
+.cart-item .cart-item__image {
+  background-color: var(--photo-bg);
+  object-fit: contain;
+}
+
+.cart-item .cart-item__name {
+  font-size: var(--title-size);
+  font-weight: var(--font-heading-weight);
+  overflow-wrap: anywhere;
+  letter-spacing: normal;
+}
+
+.cart-item .product-option,
+.cart-item .price {
+  font-size: var(--price-size);
+  letter-spacing: normal;
+}
+
+.cart-item cart-remove-button .button,
+.search-modal .search-modal__close-button,
+.drawer .drawer__close {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.cart__ctas .cart__checkout-button,
+.cart__warnings .button,
+.cart-drawer__empty-content .button {
+  min-height: 5.4rem;
+  width: min(100%, 38rem);
+  letter-spacing: var(--nav-tracking);
+}
+
+.cart__warnings .cart__login-title {
+  margin-top: 3.2rem;
+  font-size: 1.6rem;
+}
+
+.cart__footer .totals,
+.cart-drawer__footer .totals {
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 749px) {
+  .search .search__input,
+  .contact .field__input,
+  .cart__note textarea {
+    font-size: max(16px, var(--copy-size));
+  }
+
+  .cart-drawer .drawer__inner {
+    max-width: calc(100vw - 1.6rem);
+    padding-inline: 1.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-drawer .drawer__inner,
+  .product-grid .media.media--hover-effect img {
+    transition: none;
+  }
+}

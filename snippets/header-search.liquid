@@ -86,6 +86,7 @@
 
             <span class="predictive-search-status visually-hidden" role="status" aria-hidden="true"></span>
           {%- endif -%}
+          {% render 'capri-suggestions' %}
         </form>
         {%- if settings.predictive_search_enabled -%}
           </predictive-search>
