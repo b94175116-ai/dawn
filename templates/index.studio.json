@@ -29,7 +29,7 @@
         "chalk": {
           "type": "slide",
           "settings": {
-            "heading": "Back view",
+            "heading": "In reverse",
             "subheading": "02 / 02   \u2014   Back details",
             "button_label": "Explore the collection \u2193",
             "link": "#lineup",
@@ -49,16 +49,16 @@
     "lineup": {
       "type": "capri-stories",
       "settings": {
-        "heading": "The rotation",
+        "heading": "Collection",
         "columns": 3,
         "gap": 6,
-        "spacing": 36
+        "spacing": 24
       },
       "blocks": {
         "long": {
           "type": "frame",
           "settings": {
-            "title": "Long sleeve / Black",
+            "title": "Long sleeve",
             "crop": "1"
           }
         },
@@ -79,14 +79,14 @@
         "short": {
           "type": "frame",
           "settings": {
-            "title": "Shorts / Black + Volt",
+            "title": "Shorts / Volt",
             "crop": "1"
           }
         },
         "ice": {
           "type": "frame",
           "settings": {
-            "title": "Shorts / White + Lilac",
+            "title": "Shorts / Lilac",
             "crop": "1"
           }
         },
@@ -110,10 +110,10 @@
     "looks": {
       "type": "capri-stories",
       "settings": {
-        "heading": "On body",
+        "heading": "Lookbook",
         "columns": 2,
         "gap": 6,
-        "spacing": 36
+        "spacing": 24
       },
       "blocks": {
         "night": {
@@ -139,10 +139,10 @@
     "details": {
       "type": "capri-stories",
       "settings": {
-        "heading": "Reverse details",
+        "heading": "Colour details",
         "columns": 2,
         "gap": 6,
-        "spacing": 36
+        "spacing": 24
       },
       "blocks": {
         "volt": {

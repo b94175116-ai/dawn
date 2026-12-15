@@ -100,6 +100,10 @@
   }
 </style>
 
+{%- assign header_factor = 1 -%}
+{%- if template.suffix == "studio" -%}
+  {%- assign header_factor = 0.5 -%}
+{%- endif -%}
 {%- style -%}
   .header {
     padding: {{ section.settings.padding_top | times: 0.5 | round: 0 }}px 3rem {{ section.settings.padding_bottom | times: 0.5 | round: 0 }}px 3rem;
@@ -118,8 +122,8 @@
 
   @media screen and (min-width: 990px) {
     .header {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
+      padding-top: {{ section.settings.padding_top | times: header_factor }}px;
+      padding-bottom: {{ section.settings.padding_bottom | times: header_factor }}px;
     }
   }
 {%- endstyle -%}

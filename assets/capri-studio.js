@@ -59,12 +59,25 @@
       if (card.querySelector('.capri-frame__media') || !(pieces[key] || looks[key])) return;
       const title = card.querySelector('h3')?.textContent.trim() || key;
       if (pieces[key]) {
-        const flip = document.createElement('button');
+        const flip = document.createElement('div');
         flip.className = 'studio-flip';
-        flip.setAttribute('aria-label', title + ' — back view');
-        flip.setAttribute('aria-pressed', String(key === 'short' || key === 'ice'));
-        flip.append(photo(pieces[key] + '-front'), photo(pieces[key] + '-back'));
-        flip.onclick = () => flip.setAttribute('aria-pressed', String(flip.getAttribute('aria-pressed') !== 'true'));
+        const image = photo(pieces[key] + '-front', title + ' front');
+        const views = document.createElement('div');
+        views.setAttribute('role', 'group');
+        views.setAttribute('aria-label', title);
+        for (const side of ['front', 'back']) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = side === 'front' ? 'Front' : 'Back';
+          button.setAttribute('aria-pressed', String(side === 'front'));
+          button.onclick = () => {
+            image.src = photos.get(pieces[key] + '-' + side);
+            image.alt = title + ' ' + side;
+            for (const view of views.children) view.setAttribute('aria-pressed', String(view === button));
+          };
+          views.append(button);
+        }
+        flip.append(image, views);
         card.prepend(flip);
       } else {
         const panel = document.createElement('div');
