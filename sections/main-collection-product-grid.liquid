@@ -40,7 +40,7 @@
   view-event-payload="{{ collection | standard_event_data: 'view' | escape }}"
   data-collection-id="{{ collection.id }}"
 >
-  <div class="section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
+  <div class="capri-catalog{% unless section.settings.count %} capri-no-count{% endunless %} section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
     {%- paginate collection.products by section.settings.products_per_page -%}
       {% comment %} Sort is the first tabbable element when filter type is vertical {% endcomment %}
       {%- if section.settings.enable_sorting and section.settings.filter_type == 'vertical' -%}
@@ -132,13 +132,17 @@
               <div class="loading-overlay gradient"></div>
               <div class="title-wrapper center">
                 <h2 class="title title--primary">
-                  {{ 'sections.collection_template.empty' | t -}}
-                  <br>
-                  {{
-                    'sections.collection_template.use_fewer_filters_html'
-                    | t: link: collection.url, class: 'underlined-link link'
-                  }}
+                  {% if collection.all_products_count == 0 and section.settings.empty_text != blank %}
+                    {{ section.settings.empty_text | escape }}
+                  {% else %}
+                    {{ 'sections.collection_template.empty' | t }}
+                  {% endif %}
                 </h2>
+                {% if collection.all_products_count > 0 %}
+                  {{ 'sections.collection_template.use_fewer_filters_html' | t: link: collection.url, class: 'underlined-link link' }}
+                {% elsif section.settings.empty_link != blank and section.settings.empty_label != blank %}
+                  <a class="link" href="{{ section.settings.empty_link | escape }}">{{ section.settings.empty_label | escape }}</a>
+                {% endif %}
               </div>
             </div>
           {%- else -%}
@@ -205,6 +209,10 @@
   "name": "t:sections.main-collection-product-grid.name",
   "class": "section",
   "settings": [
+    {"type": "checkbox", "id": "count", "label": "Show product count", "default": true},
+    {"type": "text", "id": "empty_text", "label": "Empty collection message"},
+    {"type": "url", "id": "empty_link", "label": "Empty collection link"},
+    {"type": "text", "id": "empty_label", "label": "Empty link label"},
     {"type": "checkbox", "id": "edge", "label": "Edge-to-edge products", "default": false},
     {
       "type": "range",

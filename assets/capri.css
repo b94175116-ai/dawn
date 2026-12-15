@@ -374,3 +374,79 @@ slideshow-component[data-quiet]:not(:focus-within) .slideshow__controls {
     font-size: min(calc(var(--mobile-logo) / 3.2), 7vw);
   }
 }
+
+/* Collections and discovery */
+.capri-panorama {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.capri-collection.collection-hero .collection-hero__inner {
+  padding-block: clamp(0px, 6vw, var(--collection-space));
+}
+
+.capri-collection .collection-hero__title {
+  margin: 0;
+  font-size: calc(var(--font-heading-scale) * clamp(3.2rem, 5vw, 7.2rem));
+}
+
+.capri-collection .collection-hero__description {
+  max-width: 65ch;
+}
+
+.capri-categories {
+  display: flex;
+  gap: 0 2.4rem;
+  flex-wrap: wrap;
+  margin-top: 1.6rem;
+}
+
+.capri-categories .link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--nav-size);
+  font-weight: var(--nav-weight);
+  letter-spacing: var(--nav-tracking);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.capri-categories .link:is(:hover, [aria-current]) {
+  text-decoration: underline;
+  text-underline-offset: 0.5rem;
+}
+
+.capri-catalog .facets-wrapper {
+  border-block: 1px solid var(--rule);
+  padding-block: 1.2rem;
+}
+
+.capri-no-count :is(.product-count, .product-count-vertical) {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.capri-catalog .collection--empty .title-wrapper {
+  margin: clamp(5rem, 10vw, 14rem) auto;
+  padding: 0;
+}
+
+.capri-catalog .collection--empty .title {
+  font-size: calc(var(--font-heading-scale) * clamp(2rem, 2.4vw, 3.2rem));
+  margin: 0 0 1.5rem;
+}
+
+.capri-recommendations:not(:has(.grid__item)) {
+  padding-block: 0;
+  margin-block: 0;
+}
+
+.capri-recommendations .related-products__heading {
+  text-transform: uppercase;
+  letter-spacing: var(--tracking);
+}

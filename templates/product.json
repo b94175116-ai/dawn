@@ -41,6 +41,45 @@
           "settings": {
             "share_label": "Share"
           }
+        },
+        "guide": {
+          "type": "capri_guide",
+          "settings": {}
+        },
+        "materials": {
+          "type": "capri_detail",
+          "settings": {
+            "heading": "Materials and composition",
+            "source": "materials"
+          }
+        },
+        "fit": {
+          "type": "capri_detail",
+          "settings": {
+            "heading": "Fit",
+            "source": "fit"
+          }
+        },
+        "model": {
+          "type": "capri_detail",
+          "settings": {
+            "heading": "Model measurements",
+            "source": "model"
+          }
+        },
+        "care": {
+          "type": "capri_detail",
+          "settings": {
+            "heading": "Care instructions",
+            "source": "care"
+          }
+        },
+        "shipping": {
+          "type": "capri_detail",
+          "settings": {
+            "heading": "Shipping and returns",
+            "source": "shipping"
+          }
         }
       },
       "block_order": [
@@ -48,9 +87,15 @@
         "title",
         "price",
         "variant_picker",
+        "guide",
         "quantity_selector",
         "buy_buttons",
         "description",
+        "materials",
+        "fit",
+        "model",
+        "care",
+        "shipping",
         "share"
       ],
       "settings": {

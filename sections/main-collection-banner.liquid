@@ -9,10 +9,13 @@
   }
 {%- endstyle -%}
 
-<div class="collection-hero{% if section.settings.show_collection_image and collection.image %} collection-hero--with-image{% endif %} color-{{ section.settings.color_scheme }} gradient">
+<div style="--collection-space: {{ section.settings.space }}px" class="capri-collection collection-hero{% if section.settings.show_collection_image and collection.image %} collection-hero--with-image{% endif %} color-{{ section.settings.color_scheme }} gradient">
+  {% if section.settings.campaign != blank %}
+    {{ section.settings.campaign | image_url: width: 3200 | image_tag: class: 'capri-panorama', widths: '480, 750, 1100, 1600, 2200, 3200', sizes: '100vw' }}
+  {% endif %}
   <div class="collection-hero__inner page-width {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
     <div class="collection-hero__text-wrapper">
-      <h1 class="collection-hero__title">
+      <h1 class="collection-hero__title{% unless section.settings.title %} visually-hidden{% endunless %}">
         <span class="visually-hidden">{{ 'sections.collection_template.title' | t }}: </span>
         {{- collection.title | escape -}}
       </h1>
@@ -20,6 +23,13 @@
       {%- if section.settings.show_collection_description -%}
         <div class="collection-hero__description rte">{{ collection.description }}</div>
       {%- endif -%}
+      {% if section.settings.categories.links.size > 0 %}
+        <nav class="capri-categories" aria-label="{{ section.settings.categories.title | escape }}">
+          {% for link in section.settings.categories.links %}
+            <a class="link" href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
     </div>
 
     {%- if section.settings.show_collection_image and collection.image -%}
@@ -50,6 +60,10 @@
   "name": "t:sections.main-collection-banner.name",
   "class": "section",
   "settings": [
+    {"type": "range", "id": "space", "label": "Header vertical padding (px)", "default": 36, "min": 0, "max": 96, "step": 4},
+    {"type": "link_list", "id": "categories", "label": "Category navigation"},
+    {"type": "image_picker", "id": "campaign", "label": "Wide campaign above title", "info": "Connect a collection image metafield for different campaigns."},
+    {"type": "checkbox", "id": "title", "label": "Show collection title", "default": true},
     {
       "type": "paragraph",
       "content": "t:sections.main-collection-banner.settings.paragraph.content"

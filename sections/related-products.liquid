@@ -21,25 +21,46 @@
 {%- endstyle -%}
 
 <div class="color-{{ section.settings.color_scheme }} gradient">
-  <product-recommendations
-    class="related-products page-width section-{{ section.id }}-padding isolate{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-    data-url="{{ routes.product_recommendations_url }}?limit={{ section.settings.products_to_show }}"
+  {% liquid
+    assign source = section.settings.source
+    assign tag = 'product-recommendations'
+    assign items = recommendations.products
+    if source == 'manual'
+      assign tag = 'div'
+      assign items = section.settings.picks
+    elsif source == 'collection'
+      assign tag = 'div'
+      assign group = section.settings.group | default: collection
+      assign memberships = product.collections | map: 'id'
+      assign items = nil
+      if memberships contains group.id
+        assign items = group.products
+      endif
+    endif
+    assign candidates = items | reject: 'id', product.id
+  %}
+  <{{ tag }}
+    class="related-products capri-recommendations page-width section-{{ section.id }}-padding isolate{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+    data-url="{{ routes.product_recommendations_url }}?intent={{ source }}&limit={{ section.settings.products_to_show }}"
     data-section-id="{{ section.id }}"
     data-product-id="{{ product.id }}"
   >
-    {% if recommendations.performed and recommendations.products_count > 0 %}
+    {% if candidates.size > 0 %}
+      {% if section.settings.heading != blank %}
       <h2 class="related-products__heading inline-richtext {{ section.settings.heading_size }}">
         {{ section.settings.heading }}
       </h2>
+      {% endif %}
       <ul
         class="grid product-grid grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down"
         role="list"
       >
         {% assign skip_card_product_styles = false %}
-        {% for recommendation in recommendations.products %}
+        {% for recommendation in candidates limit: section.settings.products_to_show %}
           <li class="grid__item">
             {% render 'card-product',
               card_product: recommendation,
+              section_id: section.id,
               media_aspect_ratio: section.settings.image_ratio,
               image_shape: section.settings.image_shape,
               show_secondary_image: section.settings.show_secondary_image,
@@ -53,7 +74,7 @@
         {% endfor %}
       </ul>
     {% endif %}
-  </product-recommendations>
+  </{{ tag }}>
   {% if section.settings.image_shape == 'arch' %}
     {{ 'mask-arch.svg' | inline_asset_content }}
   {%- endif -%}
@@ -64,7 +85,16 @@
   "name": "t:sections.related-products.name",
   "tag": "section",
   "class": "section",
+  "enabled_on": { "templates": ["product"] },
+  "presets": [
+    { "name": "Related products" },
+    { "name": "Complete the look", "settings": { "source": "complementary", "heading": "Complete the look" } },
+    { "name": "From this collection", "settings": { "source": "collection", "heading": "From this collection" } }
+  ],
   "settings": [
+    {"type": "select", "id": "source", "label": "Recommendation source", "default": "related", "options": [{"value": "related", "label": "Related"}, {"value": "complementary", "label": "Complementary"}, {"value": "manual", "label": "Manual"}, {"value": "collection", "label": "Collection"}]},
+    {"type": "product_list", "id": "picks", "label": "Manual products"},
+    {"type": "collection", "id": "group", "label": "Shared collection", "info": "Only shown when this product belongs to the collection."},
     {
       "type": "paragraph",
       "content": "t:sections.related-products.settings.paragraph__1.content"
