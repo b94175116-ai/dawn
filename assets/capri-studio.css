@@ -1,21 +1,21 @@
 #MainContent:has(#capri-studio:not([hidden])) > :not(:has(#capri-studio)) { visibility: hidden; }
 #studio-folder { max-width: 100%; }
 .studio-ready .capri-mark img { display:block; width:min(9em, 120px, 28vw); }
-.studio-ready .studio-pair {
+.studio-ready .slideshow__media > .capri-backdrop.studio-pair {
   position:absolute; inset:0; display:flex; justify-content:flex-end;
   align-items:flex-start; overflow:hidden; background:#eaeae8;
 }
 .studio-pair img {
-  width:33%; height:auto; mix-blend-mode:multiply; margin-top:4vh;
+  width:30%; flex-shrink:0; height:auto; mix-blend-mode:multiply; margin-top:4vh;
 }
-[data-cover="chalk"] .studio-pair { background:#e8e4f0; }
+[data-cover="chalk"] .capri-backdrop.studio-pair { background:#e8e4f0; }
 .studio-ready .slideshow__text-wrapper:has(.banner__heading) { max-width:none; padding:0 4vw; }
 .studio-ready .slideshow__slide:has(.studio-pair) .banner__box {
   display:flex; flex-direction:column; align-items:flex-start; padding:0; background:transparent;
-  text-align:left; width:41vw; margin:0 auto 0 0;
+  text-align:left; width:43vw; margin:0 auto 0 0;
 }
 .studio-ready .banner--screen .banner__heading {
-  font:bold 9.4vw/.86 var(--font-heading-family); letter-spacing:-.085em; margin:2.4rem 0;
+  font:bold 9vw/.86 var(--font-heading-family); word-spacing:.08em; letter-spacing:-.062em; margin:2.4rem 0;
 }
 .studio-ready .banner__text { order:-1; font:600 12px/1.4 monospace; text-transform:uppercase; }
 .studio-ready .banner__text p:before { content:''; display:inline-block; width:10px; height:10px; background:#6aff63; margin-right:10px; }
@@ -36,14 +36,14 @@
 .studio-flip[aria-pressed=true]:after { content:'↻  FRONT'; }
 .studio-look img { width:50%; object-fit:contain; mix-blend-mode:multiply; }
 .studio-detail { aspect-ratio:1.55; }
-.studio-detail img { width:100%; object-fit:cover; object-position:50% 77%; }
+.studio-detail img { width:100%; object-fit:cover; object-position:50% 65%; }
 .studio-end { display:grid; place-items:center; background:#101010; padding:7vw; }
 .studio-end img { width:23vw; }
 @media(max-width:749px) {
-  .studio-ready .studio-pair { justify-content:center; padding-top:27rem; }
-  .studio-pair img { width:55%; margin:0; }
+  .studio-ready .slideshow__media > .capri-backdrop.studio-pair { justify-content:center; padding-top:calc(14.5rem + 33vw); }
+  .studio-pair img { width:51%; margin:0; }
   .studio-ready .slideshow__slide:has(.studio-pair) .banner__box { width:100%; align-self:flex-start; padding-top:3rem; }
-  .studio-ready .banner--screen .banner__heading { font-size:16vw; width:80%; margin:14px 0; }
+  .studio-ready .banner--screen .banner__heading { font-size:16vw; width:90%; margin:14px 0; }
   .studio-ready .banner__buttons { margin:0; }
   #lineup .capri-stories__grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .studio-flip img { inset:6% 10%; height:74%; }

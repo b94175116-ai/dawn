@@ -62,7 +62,7 @@
         const flip = document.createElement('button');
         flip.className = 'studio-flip';
         flip.setAttribute('aria-label', title + ' — back view');
-        flip.setAttribute('aria-pressed', 'false');
+        flip.setAttribute('aria-pressed', String(key === 'short' || key === 'ice'));
         flip.append(photo(pieces[key] + '-front'), photo(pieces[key] + '-back'));
         flip.onclick = () => flip.setAttribute('aria-pressed', String(flip.getAttribute('aria-pressed') !== 'true'));
         card.prepend(flip);
@@ -86,7 +86,7 @@
     document.querySelector('#MainContent').append(end);
   }
 
-  gate.querySelector('input').onchange = async event => {
+  gate.querySelector('input').onchange = event => {
     const files = Array.from(event.target.files);
     for (const name of names) {
       const file = files.find(f => f.name === name + '.png');
