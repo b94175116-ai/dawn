@@ -84,4 +84,5 @@
   .studio-look { aspect-ratio:1.24; }
   .studio-look img:first-child { width:39%; }
   .studio-look img:last-child { width:61%; }
+  [data-frame="night"] .studio-look img:last-child { object-position:center 48%; }
 }

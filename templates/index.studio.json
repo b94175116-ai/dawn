@@ -16,8 +16,8 @@
           "type": "slide",
           "settings": {
             "heading": "Form in motion",
-            "subheading": "01 / 02   \u2014   Studio preview",
-            "button_label": "Explore the collection \u2193",
+            "subheading": "Studio preview",
+            "button_label": "View pieces \u2193",
             "link": "#lineup",
             "show_text_box": false,
             "box_align": "middle-left",
@@ -30,8 +30,8 @@
           "type": "slide",
           "settings": {
             "heading": "In reverse",
-            "subheading": "02 / 02   \u2014   Back details",
-            "button_label": "Explore the collection \u2193",
+            "subheading": "Studio preview",
+            "button_label": "View pieces \u2193",
             "link": "#lineup",
             "show_text_box": false,
             "box_align": "middle-left",
