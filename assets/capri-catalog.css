@@ -38,8 +38,8 @@ body #MainContent [data-panorama] .slideshow.banner--screen .slideshow__slide {
 [data-panorama]:has(.slider-counter--dots) .slider-button:not(:focus-visible):not(.slideshow__autoplay) { opacity:0; pointer-events:none; }
 .studio-ready [data-panorama] .slideshow__media > .studio-pair.capri-backdrop { background:#bfc1c4; }
 .studio-ready [data-panorama] [data-cover=chalk] .slideshow__media > .studio-pair.capri-backdrop { background:#eee; }
-[data-panorama] .studio-pair img:first-child { width:34%; top:5%; left:16%; }
-[data-panorama] .studio-pair img:last-child { width:40%; top:-29%; right:2%; }
+[data-panorama] .studio-pair img:first-child { width:34%; top:5%; left:11%; }
+[data-panorama] .studio-pair img:last-child { width:40%; top:-29%; right:11%; }
 .capri-layout, .studio-ready #lineup[data-rail] {
   display:grid; grid-template-columns:var(--rail) minmax(0,1fr); gap:var(--rail-gap);
   padding-inline:var(--rail-gap);
