@@ -81,10 +81,11 @@
   .studio-ready .slideshow.banner--screen .slideshow__slide:has(.studio-pair) {
     min-height:clamp(420px,77svh,148vw);
   }
+  .studio-ready .slideshow__slide:has(.banner__box) .slideshow__media > .capri-backdrop.studio-pair { height:calc(100% - 64px); }
   .studio-pair img:first-child { left:-9%; width:67%; top:0; }
   .studio-pair img:last-child { right:-4%; width:52%; top:8%; }
   .studio-ready .slideshow__slide:has(.studio-pair) .banner__box {
-    width:100%; max-width:none; padding:0 4vw; min-height:64px; display:flex;
+    width:100%; max-width:none; padding:0 4vw; min-height:64px; display:flex; flex-direction:row;
     justify-content:space-between; align-items:center; background:white; text-align:left;
   }
   #lineup .capri-stories__grid { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:8px; }
