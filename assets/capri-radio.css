@@ -1,0 +1,55 @@
+.capri-radio-section { display:contents; }
+capri-radio, capri-radio * { box-sizing:border-box; }
+capri-radio[hidden], capri-radio [hidden], capri-radio audio,
+capri-radio:not(.playing) .radio-pause, capri-radio.playing .radio-play,
+body:has(dialog[open], .drawer.active, .cart-notification.active, header details[open], .mobile-facets__disclosure[open], modal-dialog[open]) capri-radio {
+  display:none;
+}
+capri-radio {
+  position:fixed; z-index:3; left:max(var(--radio-gap),env(safe-area-inset-left));
+  bottom:calc(var(--radio-gap) + env(safe-area-inset-bottom) + var(--radio-lift,0px));
+  display:flex; flex-direction:column; align-items:flex-start; gap:4px;
+  color:var(--radio-ink); font:500 13px/1.35 var(--font-body-family);
+  letter-spacing:normal; max-width:calc(100vw - 2 * var(--radio-gap));
+}
+capri-radio[data-position=right] { left:auto; right:max(var(--radio-gap),env(safe-area-inset-right)); align-items:flex-end; }
+capri-radio button {
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  color:inherit; background:none; border:0; border-radius:0; min-width:44px; min-height:44px;
+  font:inherit; padding:0; position:relative;
+}
+capri-radio :focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
+capri-radio .radio-toggle,.radio-panel { background:var(--radio-bg); color:var(--radio-ink); }
+capri-radio .radio-toggle { padding:0 15px; gap:12px; font-size:11px; font-weight:700; letter-spacing:.08em; }
+.radio-wave { display:flex; align-items:center; gap:2px; height:20px; }
+.radio-wave i { width:2px; height:16px; transform:scaleY(.35); background:currentColor; }
+.radio-wave i:nth-child(even) { transform:scaleY(.72); animation-delay:-.35s; }
+.radio-wave i:nth-child(3) { transform:scaleY(1); animation-delay:-.55s; }
+.radio-wave i:last-child { animation-delay:-.15s; }
+@keyframes capri-wave { from { transform:scaleY(.2); } to { transform:scaleY(1); } }
+@media(prefers-reduced-motion:no-preference) {
+  .playing .radio-wave i { animation-name:capri-wave; animation-duration:.56s; animation-iteration-count:infinite; animation-direction:alternate; }
+}
+.radio-panel {
+  width:min(312px,100%); max-height:60vh; max-height:min(60dvh,470px); overflow:auto;
+  overscroll-behavior:contain; padding:14px; overflow-wrap:anywhere;
+}
+.radio-info > * { display:block; }
+.radio-info span { opacity:.8; }
+.radio-buttons,.radio-progress,.radio-volume { display:flex; align-items:center; justify-content:space-between; }
+.radio-buttons { margin:5px 0; }
+.radio-progress,.radio-volume { gap:12px; font-size:12px; font-variant-numeric:tabular-nums; }
+.radio-panel input { accent-color:var(--radio-ink); width:100%; min-width:0; min-height:36px; cursor:pointer; }
+.radio-panel input[type=file] { margin-top:10px; }
+.radio-buttons [aria-pressed=true]::after { content:""; position:absolute; bottom:3px; width:15px; height:2px; background:currentColor; }
+.radio-list { max-height:135px; overflow:auto; }
+.radio-list button { width:100%; justify-content:start; text-align:start; border-top:1px solid color-mix(in srgb,currentColor 28%,transparent); }
+.radio-list [aria-current=true] { font-weight:bold; text-decoration:underline; text-underline-offset:4px; }
+.radio-message:not(:empty) { margin-top:10px; }
+@media(max-width:749px) {
+  capri-radio[data-mobile=false], body:has(input:focus:not([type=range]),textarea:focus) capri-radio:not(:focus-within) { display:none; }
+  capri-radio .radio-toggle { padding:0; }
+  .radio-toggle[aria-expanded=false] span:last-child { display:none; }
+  capri-radio .radio-toggle[aria-expanded=true] { padding:0 12px; }
+  .radio-panel { padding:10px; }
+}

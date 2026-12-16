@@ -54,6 +54,7 @@
   document.addEventListener('load', event => {
     if (event.target.closest?.('.slideshow__media')) update();
   }, true);
+  document.addEventListener('capri:page', update);
   document.addEventListener('shopify:section:load', update);
   window.addEventListener('resize', update);
   update();

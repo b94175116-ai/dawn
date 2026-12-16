@@ -69,7 +69,8 @@ if (!customElements.get('product-form')) {
               return;
             } else if (!this.cart) {
               this.resolveCartLinesUpdate(linesUpdateDeferred);
-              window.location = window.routes.cart_url;
+              if (window.capriNavigate) window.capriNavigate(window.routes.cart_url);
+              else window.location = window.routes.cart_url;
               return;
             }
 

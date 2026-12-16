@@ -1,0 +1,93 @@
+{%- capture playlist -%}
+  {%- for block in section.blocks -%}
+    {%- assign source = block.settings.audio | strip -%}
+    {%- if source != blank -%}
+      <button type="button" data-source="{{ source | escape }}" data-artist="{{ block.settings.artist | escape }}"
+        data-title="{{ block.settings.title | escape }}" {{ block.shopify_attributes }}>
+        {{ block.settings.title | default: forloop.index | escape }}
+        {% if block.settings.artist != blank %} — {{ block.settings.artist | escape }}{% endif %}
+      </button>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{% if section.settings.enabled and playlist != blank or theme.role == 'unpublished' or request.design_mode %}
+  {{ 'capri-radio.css' | asset_url | stylesheet_tag }}
+  <capri-radio hidden
+    data-position="{{ section.settings.position }}"
+    data-title="{{ section.settings.show_title }}"
+    data-artist="{{ section.settings.show_artist }}"
+    data-mobile="{{ section.settings.show_mobile }}"
+    data-editor="{{ request.design_mode }}"
+    {% if theme.role == 'unpublished' %}data-preview{% endif %}
+    style="--radio-bg:{{ section.settings.background }};--radio-ink:{{ section.settings.ink }};--radio-gap:{{ section.settings.offset }}px"
+  >
+    <audio preload="none"></audio>
+    <div class="radio-panel" role="region" aria-label="CAPRI RADIO" id="RadioPanel-{{ section.id }}" hidden>
+      <div class="radio-import" hidden>
+        <label>Preview audio in this tab<input type="file" multiple accept="audio/*"></label>
+      </div>
+      <div class="radio-info" aria-live="polite">
+        <strong></strong>
+        <span></span>
+      </div>
+      <div class="radio-buttons">
+        {% assign controls = 'Shuffle,Previous,Play,Next,Repeat' | split: ',' %}
+        {% for control in controls %}
+          <button type="button" data-action="{{ control }}" aria-label="{{ control }}" title="{{ control }}"
+            {% if control == 'Repeat' or control == 'Shuffle' %}aria-pressed="false"{% endif %}>
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              {% case control %}
+                {% when 'Play' %}
+                  <path class="radio-play" fill="currentColor" d="M6 4v16l13-8Z"/>
+                  <path class="radio-pause" stroke-width="4" d="M8 4v16M16 4v16"/>
+                {% when 'Previous' %}<path d="M5 4v16M19 5L8 12l11 7Z"/>
+                {% when 'Next' %}<path d="M19 4v16M5 5l11 7-11 7Z"/>
+                {% when 'Shuffle' %}<path d="M2 6h3c6 0 7 12 12 12h5m-4-4 4 4-4 4M2 18h3q3 0 5-4m4-5q2-3 4-3h4m-4-4 4 4-4 4"/>
+                {% when 'Repeat' %}<path d="M3 11V9q0-3 3-3h14l-4-4m4 4-4 4m5 3v2q0 3-3 3H4l4 4m-4-4 4-4"/>
+              {% endcase %}
+            </svg>
+          </button>
+        {% endfor %}
+      </div>
+      <div class="radio-progress">
+        <output aria-live="off">0:00</output>
+        <input type="range" min="0" max="100" value="0" step="0.1" aria-label="Playback position" disabled>
+      </div>
+      <label class="radio-volume">Volume<input type="range" min="0" max="1" step="0.01"></label>
+      <div class="radio-list" role="group" aria-label="Playlist" {% unless section.settings.show_list %}hidden{% endunless %}>
+        {% if section.settings.enabled %}{{ playlist }}{% endif %}
+      </div>
+      <div class="radio-message" role="status"></div>
+    </div>
+    <button class="radio-toggle" aria-label="CAPRI RADIO" type="button" aria-expanded="false" aria-controls="RadioPanel-{{ section.id }}">
+      <span class="radio-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span>CAPRI RADIO</span>
+    </button>
+  </capri-radio>
+  <script src="{{ 'capri-radio.js' | asset_url }}" defer="defer"></script>
+  <script data-root="{{ routes.root_url | escape }}" src="{{ 'capri-navigation.js' | asset_url }}" defer="defer"></script>
+{% endif %}
+
+{% schema %}
+{
+  "name":"CAPRI RADIO",
+  "class":"capri-radio-section",
+  "settings":[
+    {"type":"checkbox","id":"enabled","label":"Enable radio","default":true},
+    {"type":"checkbox","id":"show_mobile","label":"Show on mobile","default":true},
+    {"type":"checkbox","id":"show_title","label":"Show track title","default":true},
+    {"type":"checkbox","id":"show_artist","label":"Show artist","default":true},
+    {"type":"checkbox","id":"show_list","label":"Show playlist","default":true},
+    {"type":"select","id":"position","label":"Position","default":"left","options":[{"value":"left","label":"Bottom left"},{"value":"right","label":"Bottom right"}]},
+    {"type":"range","id":"offset","min":4,"max":48,"step":2,"unit":"px","default":18,"label":"Edge spacing"},
+    {"type":"color","id":"background","label":"Player background","default":"#111111"},
+    {"type":"color","id":"ink","label":"Text and icons","default":"#ffffff"}
+  ],
+  "blocks":[{"type":"track","name":"Track","settings":[
+    {"type":"url","id":"audio","label":"Audio file URL","info":"Paste a direct HTTPS audio link from Content → Files. Only use music cleared for streaming."},
+    {"type":"text","id":"title","label":"Track title"},
+    {"type":"text","id":"artist","label":"Artist"}
+  ]}]
+}
+{% endschema %}
