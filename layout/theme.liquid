@@ -2,7 +2,7 @@
 <html class="js" lang="{{ request.locale.iso_code }}">
   <head>
     <meta charset="utf-8">
-    {% if template.name == 'index' and template.suffix == 'studio' and theme.role == 'unpublished' and request.design_mode == false %}
+    {% if template.suffix == 'studio' and theme.role == 'unpublished' and request.design_mode == false %}
       {% assign studio_scripts = 'capri-studio.js' | asset_url | split: '/assets/capri-studio.js' | first | remove_first: 'https:' %}
       <meta http-equiv="Content-Security-Policy" content="script-src https:{{ studio_scripts | escape }}/assets/ https:{{ studio_scripts | escape }}/compiled_assets/scripts.js; connect-src 'self'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'">
     {% endif %}
@@ -340,6 +340,10 @@
       }
     </script>
     {{ 'capri.css' | asset_url | stylesheet_tag }}
+    {% if request.page_type == 'collection' or request.page_type == 'index' %}
+      {{ 'capri-catalog.css' | asset_url | stylesheet_tag }}
+      <script src="{{ 'capri-catalog.js' | asset_url }}" defer="defer"></script>
+    {% endif %}
     <script src="{{ 'capri.js' | asset_url }}" defer="defer"></script>
   </head>
 

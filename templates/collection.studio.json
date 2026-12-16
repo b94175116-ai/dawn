@@ -1,0 +1,109 @@
+{
+  "sections": {
+    "studio": {
+      "type": "capri-studio",
+      "settings": {}
+    },
+    "campaign": {
+      "type": "slideshow",
+      "settings": {
+        "slide_height": "screen",
+        "show_text_below": false,
+        "slider_visual": "dots"
+      },
+      "blocks": {
+        "ink": {
+          "type": "slide",
+          "settings": {
+            "heading": "",
+            "subheading": "",
+            "button_label": "",
+            "image_overlay_opacity": 0,
+            "show_text_box": false
+          }
+        },
+        "chalk": {
+          "type": "slide",
+          "settings": {
+            "heading": "",
+            "subheading": "",
+            "button_label": "",
+            "image_overlay_opacity": 0,
+            "show_text_box": false
+          }
+        }
+      },
+      "block_order": [
+        "ink",
+        "chalk"
+      ]
+    },
+    "lineup": {
+      "type": "capri-stories",
+      "settings": {
+        "heading": "",
+        "columns": 5,
+        "gap": 8,
+        "spacing": 40,
+        "mobile_space": 24
+      },
+      "blocks": {
+        "long": {
+          "type": "frame",
+          "settings": {
+            "title": "Long sleeve",
+            "crop": "1"
+          }
+        },
+        "tee": {
+          "type": "frame",
+          "settings": {
+            "title": "T-shirt / White",
+            "crop": "1"
+          }
+        },
+        "darktee": {
+          "type": "frame",
+          "settings": {
+            "title": "T-shirt / Black",
+            "crop": "1"
+          }
+        },
+        "short": {
+          "type": "frame",
+          "settings": {
+            "title": "Shorts / Volt",
+            "crop": "1"
+          }
+        },
+        "ice": {
+          "type": "frame",
+          "settings": {
+            "title": "Shorts / Lilac",
+            "crop": "1"
+          }
+        },
+        "set": {
+          "type": "frame",
+          "settings": {
+            "title": "Shorts / Black",
+            "crop": "1"
+          }
+        }
+      },
+      "block_order": [
+        "long",
+        "tee",
+        "darktee",
+        "short",
+        "ice",
+        "set"
+      ]
+    }
+  },
+  "order": [
+    "studio",
+    "campaign",
+    "lineup"
+  ]
+}

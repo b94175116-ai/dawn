@@ -57,6 +57,17 @@
         };
         nav.append(filter);
       }
+      if (grid.hasAttribute('data-rail')) {
+        nav.className = 'capri-rail';
+        nav.classList.toggle('named', grid.dataset.rail === 'true');
+        nav.prepend(photo(symbol));
+        for (const button of nav.querySelectorAll('button')) {
+          button.title = button.textContent;
+          const label = document.createElement('span');
+          label.textContent = button.textContent;
+          button.replaceChildren(label);
+        }
+      }
       grid.querySelector('.capri-stories__grid').before(nav);
     }
     document.querySelectorAll('[data-frame]').forEach(card => {

@@ -40,7 +40,21 @@
   view-event-payload="{{ collection | standard_event_data: 'view' | escape }}"
   data-collection-id="{{ collection.id }}"
 >
-  <div class="capri-catalog{% unless section.settings.count %} capri-no-count{% endunless %} section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
+  <div class="capri-catalog{% unless section.settings.labels %} quiet-titles{% endunless %}{% unless section.settings.prices %} quiet-prices{% endunless %}{% unless section.settings.count %} capri-no-count{% endunless %} section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
+    {% if section.settings.rail %}
+      <div class="capri-layout" style="--rail:{{ section.settings.rail_width }}px;--rail-gap:{{ section.settings.rail_gap }}px">
+        <nav class="capri-rail{% if section.settings.rail_names %} named{% endif %}" aria-label="{{ 'sections.collection_template.title' | t | escape }}">
+          {% if section.settings.rail_symbol != blank %}
+            {{ section.settings.rail_symbol | image_url: width: 240 | image_tag: alt: '' }}
+          {% endif %}
+          {% for item in section.settings.rail_menu.links %}
+            <a href="{{ item.url | escape }}"{% if item.current %} aria-current="page"{% endif %} title="{{ item.title | escape }}"><span>{{ item.title | escape }}</span></a>
+          {% else %}
+            <a href="{{ routes.all_products_collection_url }}"{% if collection.handle == 'all' %} aria-current="page"{% endif %}><span>{{ 'sections.collection_template.title' | t }}</span></a>
+          {% endfor %}
+        </nav>
+        <div class="capri-results">
+    {% endif %}
     {%- paginate collection.products by section.settings.products_per_page -%}
       {% comment %} Sort is the first tabbable element when filter type is vertical {% endcomment %}
       {%- if section.settings.enable_sorting and section.settings.filter_type == 'vertical' -%}
@@ -198,6 +212,7 @@
         </div>
       </div>
     {%- endpaginate -%}
+    {% if section.settings.rail %}</div></div>{% endif %}
     {% if section.settings.image_shape == 'arch' %}
       {{ 'mask-arch.svg' | inline_asset_content }}
     {%- endif -%}
@@ -209,6 +224,14 @@
   "name": "t:sections.main-collection-product-grid.name",
   "class": "section",
   "settings": [
+    {"type": "range", "id": "rail_width", "label": "Sidebar width", "min": 72, "max": 252, "step": 6, "default": 168, "unit": "px"},
+    {"type": "range", "id": "rail_gap", "label": "Sidebar spacing", "min": 8, "max": 64, "step": 4, "default": 24, "unit": "px"},
+    {"type": "checkbox", "id": "rail_names", "label": "Show category names", "default": false},
+    {"type": "checkbox", "id": "rail", "label": "Category sidebar", "default": true},
+    {"type": "link_list", "id": "rail_menu", "label": "Category menu"},
+    {"type": "image_picker", "id": "rail_symbol", "label": "Sidebar symbol"},
+    {"type": "checkbox", "id": "labels", "label": "Show product titles", "default": true},
+    {"type": "checkbox", "id": "prices", "label": "Show prices", "default": true},
     {"type": "checkbox", "id": "count", "label": "Show product count", "default": true},
     {"type": "text", "id": "empty_text", "label": "Empty collection message"},
     {"type": "url", "id": "empty_link", "label": "Empty collection link"},

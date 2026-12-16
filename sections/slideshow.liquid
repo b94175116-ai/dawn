@@ -39,7 +39,8 @@
 %}
 {% if display_campaign %}
 <slideshow-component
-  style="--fade-time: {{ section.settings.duration }}ms; --mobile-space: {{ section.settings.mobile_space }}px; padding-block: {{ section.settings.space }}px"
+  {% if template.name == 'collection' %}data-panorama{% endif %}
+  style="--panorama:{{ section.settings.panorama }}vw;--phone-panorama:{{ section.settings.phone_panorama }}vw;--fade-time: {{ section.settings.duration }}ms; --mobile-space: {{ section.settings.mobile_space }}px; padding-block: {{ section.settings.space }}px"
   {% if section.settings.fade %}data-fade{% endif %}
   {% unless section.settings.controls or section.settings.auto_rotate %}data-quiet{% endunless %}
   class="slider-mobile-gutter{% if section.settings.layout == 'grid' %} page-width{% endif %}{% if section.settings.show_text_below %} mobile-text-below{% endif %}"
@@ -328,6 +329,8 @@
     "groups": ["header", "footer"]
   },
   "settings": [
+    {"type": "range", "id": "panorama", "label": "Collection height (vw)", "min": 24, "max": 60, "step": 2, "default": 30},
+    {"type": "range", "id": "phone_panorama", "label": "Mobile collection height (vw)", "min": 56, "max": 120, "step": 4, "default": 84},
     {"type": "checkbox", "id": "hide_blank", "label": "Hide unconfigured campaign", "default": false},
     {"type": "checkbox", "id": "fade", "label": "Fade between slides", "default": true},
     {"type": "range", "id": "duration", "label": "Fade duration (ms)", "default": 450, "min": 100, "max": 1000, "step": 50},
