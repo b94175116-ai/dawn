@@ -92,3 +92,8 @@ body #MainContent [data-panorama] .slideshow.banner--screen .slideshow__slide {
 @media(max-width:989px) {
   #MainContent #lineup .capri-rail img + button { border:none; }
 }
+@media(max-width:749px) {
+  body:has([data-campaign-ink]) #MainContent[data-template=index] .studio-pair img:first-child {
+    top:calc(var(--header-height,60px) - 12px);
+  }
+}
