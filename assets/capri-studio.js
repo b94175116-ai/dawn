@@ -6,7 +6,7 @@
     long: 'black-long-sleeve', tee: 'white-tee', darktee: 'black-tee',
     short: 'black-shorts', ice: 'white-shorts-set', set: 'black-shorts-set'
   };
-  const looks = { night: 'black', day: 'white', volt: 'black', lilac: 'white' };
+  const looks = { night: 'black', day: 'white' };
   const photos = new Map();
   const wordmark = 'preferred-leftmost-wordmark-black';
   const symbol = 'primary-symbol-white';
@@ -77,18 +77,16 @@
           };
           views.append(button);
         }
-        flip.append(image, views);
+        flip.append(image);
+        card.append(views);
         card.prepend(flip);
       } else {
         const panel = document.createElement('div');
         const model = looks[key] + '-outfit-';
-        if (['night','day'].includes(key)) {
-          panel.className = 'studio-look';
-          panel.append(photo(model + 'front', title + ' front'), photo(model + 'back', title + ' back'));
-        } else {
-          panel.className = 'studio-detail';
-          panel.append(photo(model + 'back', title + ' shorts detail'));
-        }
+        panel.className = 'studio-look';
+        panel.append(key === 'day'
+          ? photo(model + 'front', 'Outline graphic on the white T-shirt')
+          : photo(model + 'back', 'Black outfit with green shorts details'));
         card.prepend(panel);
       }
     });
