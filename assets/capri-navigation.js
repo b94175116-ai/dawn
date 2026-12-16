@@ -34,7 +34,12 @@
     await new Promise((resolve,reject) => {
       const tag = document.createElement('script');
       tag.src = url;
-      tag.onload = () => { loaded.add(id); resolve(); };
+      const timeout = setTimeout(reject, 12000);
+      tag.onload = () => {
+        clearTimeout(timeout);
+        loaded.add(id);
+        resolve();
+      };
       tag.onerror = reject;
       document.head.append(tag);
     });
@@ -48,7 +53,10 @@
     const fragment = region(doc).extractContents();
     const scripts = new Set();
     const catalog = doc.head.querySelector('script[src*="/capri-catalog.js"]');
-    if (catalog) scripts.add(catalog.src);
+    if (catalog) {
+      if (!allowed.has(catalog.src.split('?')[0])) throw new Error('Unexpected campaign script');
+      scripts.add(catalog.src);
+    }
     for (const node of fragment.querySelectorAll('script')) {
       if (node.type === 'application/json' || node.type === 'application/ld+json') continue;
       if (!node.src || !allowed.has(node.src.split('?')[0])) throw new Error('Unsupported page script');
@@ -63,7 +71,12 @@
 
   function replaceView(doc, fragment) {
     window.removeTrapFocus?.();
+    const drawer = document.querySelector('header-drawer');
+    if (drawer?.onResize) window.removeEventListener('resize', drawer.onResize);
+    const notification = document.querySelector('cart-notification');
+    if (notification?.onBodyClick) document.body.removeEventListener('click', notification.onBodyClick);
     document.body.classList.remove('overflow-hidden', 'overflow-hidden-mobile', 'overflow-hidden-tablet', 'overflow-hidden-desktop');
+    document.querySelectorAll('product-info').forEach(info => info.abortController?.abort());
     document.querySelectorAll('slideshow-component').forEach(slider => clearInterval(slider.autoplay));
     document.querySelectorAll('body > [data-section]').forEach(modal => {
       if (modal instanceof ModalDialog) modal.remove();
@@ -93,6 +106,7 @@
     initDawnSummaries();
     setupCampaigns(document);
     window.initializeScrollAnimationTrigger?.(document);
+    window.initializeScrollZoomAnimationTrigger?.();
     window.enableZoomOnHover?.(2);
     if (main.querySelector('product-model')) window.ProductModel?.loadShopifyXR();
     window.Shopify?.PaymentButton?.init?.();
@@ -164,7 +178,16 @@
           link.matches('[download], [rel~=external], [aria-disabled=true], [data-no-radio]') ||
           link.closest('facet-remove, .facets, .cart-remove-button, cart-remove-button, .shopify-app-block')) return;
       const url = new URL(link.href,location.href);
-      if (!supported(url) || key(url) === key(new URL(location.href))) return;
+      if (!supported(url)) return;
+      if (key(url) === key(new URL(location.href))) {
+        if (!link.getAttribute('href').includes('#')) {
+          event.preventDefault();
+          window.scrollTo(0, 0);
+          const drawer = link.closest('header-drawer');
+          drawer?.closeMenuDrawer(event, drawer.querySelector('summary'));
+        }
+        return;
+      }
       event.preventDefault();
       visit(url);
     });
@@ -179,7 +202,8 @@
     });
     window.addEventListener('popstate', () => {
       const url = new URL(location.href);
-      if (current !== key(url) || pending) visit(url, true);
+      if (!supported(url)) return location.reload();
+      if (current !== key(url) || pending || document.querySelector('#ProductGridContainer')) visit(url, true);
     });
   }
   document.addEventListener('capri:listening', start, { once:true });

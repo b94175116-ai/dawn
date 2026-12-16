@@ -123,21 +123,36 @@
         this.message.textContent = 'Cannot play this file. Check the audio link or choose another track.';
         this.render();
       });
-      listen(audio,'play', () => this.render());
+      listen(audio,'play', () => {
+        this.render();
+        this.dispatchEvent(new Event('capri:listening', { bubbles:true }));
+      });
       listen(audio,'pause', () => { this.render(); this.save(); });
       listen(window,'pagehide', () => { this.save(); audio.pause(); });
       listen(document,'visibilitychange', () => { if (document.hidden) this.save(); });
-      listen(window,'resize', () => this.place());
+      listen(window,'resize', () => {
+        if (innerWidth < 750 && this.dataset.mobile === 'false') audio.pause();
+        this.place();
+      });
+      this.layout = new ResizeObserver(() => this.place());
+      this.layout.observe(document.querySelector('#MainContent'));
       listen(window,'scroll', () => {
         if (innerWidth < 750) this.expand(false);
         this.place();
       }, { passive:true });
-      listen(document,'capri:page', () => { this.expand(false); this.place(); });
+      listen(document,'capri:page', () => {
+        this.layout.disconnect();
+        this.layout.observe(document.querySelector('#MainContent'));
+        this.expand(false);
+        this.place();
+      });
       this.render();
       this.place();
     }
 
     disconnectedCallback() {
+      this.layout?.disconnect();
+      cancelAnimationFrame(this.frame);
       this.events?.abort();
       this.events = null;
       this.audio.pause();
@@ -149,7 +164,7 @@
     }
 
     save() {
-      if (this.local || !this.tracks.length) return;
+      if (this.local || !this.tracks.length || !this.audio.hasAttribute('src')) return;
       this.lastSave = Date.now();
       try {
         localStorage.setItem(storeKey, JSON.stringify({
@@ -161,7 +176,8 @@
     }
 
     select(index, play = true, remember = true) {
-      if (remember && this.history.length < 100) this.history.push(this.index);
+      if (remember) this.history.push(this.index);
+      if (this.history.length > 100) this.history.shift();
       this.index = (index + this.tracks.length) % this.tracks.length;
       this.resume = 0;
       this.seek.disabled = true;
@@ -175,9 +191,7 @@
       const source = this.tracks[this.index].dataset.source;
       if (!this.audio.hasAttribute('src') || this.audio.error) this.audio.src = source;
       this.message.textContent = '';
-      this.audio.play().then(() => {
-        if (!this.audio.paused) this.dispatchEvent(new Event('capri:listening', { bubbles:true }));
-      }).catch(error => {
+      this.audio.play().catch(error => {
         if (error.name === 'NotAllowedError') this.message.textContent = 'Tap Play to resume.';
         else if (error.name !== 'AbortError') this.message.textContent = 'Audio unavailable. Try another track.';
         this.render();
@@ -198,6 +212,7 @@
 
     render() {
       const track = this.tracks[this.index]?.dataset;
+      this.querySelectorAll('.radio-buttons button').forEach(button => button.disabled = !track);
       this.querySelector('.radio-info strong').textContent = this.dataset.title === 'true' ? track?.title || '' : '';
       this.querySelector('.radio-info span').textContent = this.dataset.artist === 'true' ? track?.artist || '' : '';
       this.tracks.forEach((button,i) => button.setAttribute('aria-current', String(i === this.index)));
@@ -223,15 +238,22 @@
       this.frame = requestAnimationFrame(() => {
         this.frame = null;
         this.style.removeProperty('--radio-lift');
+        this.style.removeProperty('--radio-room');
         if (innerWidth >= 750) return;
         const rect = this.getBoundingClientRect();
         let bottom = rect.bottom;
-        for (const el of document.querySelectorAll('capri-dock:not([hidden]), .product-form__buttons, .cart__ctas, .shopify-payment-button, .quick-add__submit, .mobile-facets__open-wrapper')) {
+        const header = document.querySelector('.section-header')?.getBoundingClientRect();
+        const ceiling = Math.max(0,header?.bottom || 0) + 8;
+        const controls = document.querySelectorAll(
+          'capri-dock:not([hidden]), .product-form__buttons, .cart__ctas, .shopify-payment-button, .quick-add__submit, .mobile-facets__open-wrapper, .capri-rail, footer a'
+        );
+        for (const el of controls) {
           const box = el.getBoundingClientRect();
           if (box.height && box.left < rect.right && box.right > rect.left &&
               box.top < rect.bottom && box.bottom > rect.top) bottom = Math.min(bottom,box.top - 8);
         }
         if (bottom < rect.bottom) this.style.setProperty('--radio-lift', (rect.bottom - bottom) + 'px');
+        this.style.setProperty('--radio-room', Math.max(0, bottom - ceiling - 48) + 'px');
       });
     }
   }
