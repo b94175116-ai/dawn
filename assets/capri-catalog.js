@@ -41,7 +41,7 @@
   function update() {
     const header = document.querySelector('[data-capri-position]:not([data-capri-position="native"])');
     if (!header) return;
-    const campaign = document.querySelector('#MainContent > :first-child slideshow-component');
+    const campaign = document.querySelector('#MainContent > :first-child slideshow-component, #MainContent > [id$="__studio"]:first-child + section slideshow-component');
     const slide = campaign?.querySelector('.slideshow__slide[aria-hidden="false"]') || campaign?.querySelector('.slideshow__slide');
     if (!slide || header.dataset.capriOverlay !== 'true' || document.querySelector('#capri-studio') && !document.body.classList.contains('studio-ready')) {
       delete header.dataset.campaignInk;

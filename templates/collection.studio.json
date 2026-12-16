@@ -42,7 +42,7 @@
       "type": "capri-stories",
       "settings": {
         "heading": "",
-        "columns": 5,
+        "columns": 6,
         "gap": 8,
         "spacing": 40,
         "mobile_space": 24

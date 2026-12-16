@@ -59,8 +59,8 @@
 [data-frame="long"] .studio-flip img,
 [data-frame="short"] .studio-flip img { padding-inline:0; }
 #lineup button[aria-pressed=false] { opacity:.68; }
-#lineup nav button[aria-pressed=true] { background:rgb(var(--color-foreground)); color:rgb(var(--color-background)); text-decoration:none; }
-#lineup nav button { padding-inline:14px; }
+#lineup nav:not(.capri-rail) button[aria-pressed=true] { background:rgb(var(--color-foreground)); color:rgb(var(--color-background)); text-decoration:none; }
+#lineup nav:not(.capri-rail) button { padding-inline:14px; }
 #lineup nav { gap:0; }
 
 /* One contact sheet, a tight chest crop against a full silhouette. */
@@ -88,7 +88,7 @@
   }
   #lineup .capri-stories__grid { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:8px; }
   #lineup h2 { line-height:44px; margin-bottom:12px; }
-  #lineup nav button { padding-inline:8px; }
+  #lineup nav:not(.capri-rail) button { padding-inline:8px; }
   #lineup h3 { grid-area:2 / 1 / 3 / -1; margin-top:8px; font-size:13px; }
   .studio-flip ~ [role="group"] { grid-area:3 / 1 / 4 / -1; }
   #lineup [role="group"] button { padding:0; text-align:left; }
