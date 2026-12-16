@@ -108,7 +108,12 @@
   const replace = gate.querySelector('#studio-replace');
   const clear = gate.querySelector('#studio-clear');
   const status = gate.querySelector('[role=status]');
-  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('capri-studio') : null;
+  let channel;
+  try {
+    channel = new BroadcastChannel('capri-studio');
+  } catch {
+    // Restricted browsers can still preview images in this tab.
+  }
 
   function busy(value) {
     picker.disabled = replace.disabled = clear.disabled = value;
@@ -118,10 +123,17 @@
   async function storage(operation, images) {
     const db = await new Promise((resolve, reject) => {
       const request = indexedDB.open('capri-studio', 1);
+      let blocked = false;
       request.onupgradeneeded = () => request.result.createObjectStore('assets');
       request.onerror = () => reject(request.error);
-      request.onblocked = () => reject(new Error('Blocked'));
-      request.onsuccess = () => resolve(request.result);
+      request.onblocked = () => {
+        blocked = true;
+        reject(new Error('Blocked'));
+      };
+      request.onsuccess = () => {
+        if (blocked) request.result.close();
+        else resolve(request.result);
+      };
     });
     try {
       return await new Promise((resolve, reject) => {
