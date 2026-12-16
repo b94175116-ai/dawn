@@ -2,6 +2,10 @@
 <html class="js" lang="{{ request.locale.iso_code }}">
   <head>
     <meta charset="utf-8">
+    {% if template.name == 'index' and template.suffix == 'studio' and theme.role == 'unpublished' and request.design_mode == false %}
+      {% assign studio_scripts = 'capri-studio.js' | asset_url | split: 'capri-studio.js' | first | remove_first: 'https:' %}
+      <meta http-equiv="Content-Security-Policy" content="script-src https:{{ studio_scripts | escape }}; connect-src 'self'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'">
+    {% endif %}
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="">

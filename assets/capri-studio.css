@@ -1,5 +1,3 @@
-#MainContent:has(#capri-studio:not([hidden])) > :not(:has(#capri-studio)) { visibility: hidden; }
-#studio-folder { max-width: 100%; }
 .studio-ready .header .capri-mark img { display:block; width:min(3em,27vw); height:auto; }
 .studio-ready .header .header__inline-menu .header__menu-item {
   text-transform:none; letter-spacing:normal; font-weight:500;
@@ -99,3 +97,11 @@
   [data-frame="day"] .studio-look img { width:175%; max-width:none; margin-left:-37.5%; object-position:center 19%; }
   .studio-ready .capri-frame:has(.studio-look) h3 { font-size:11px; top:6px; left:8px; margin:0; }
 }
+body:not(.studio-ready) #MainContent:has(#capri-studio) > :not(:has(#capri-studio)) { visibility:hidden; }
+#capri-studio { padding-block:8vh; overflow-wrap:anywhere; }
+.studio-ready #capri-studio { padding-block:1rem; }
+#capri-studio fieldset { border:none; min-width:0; padding:1rem 0; }
+#capri-studio label { display:block; margin:1rem 0; }
+#capri-studio input { max-width:100%; }
+#capri-studio button { background:none; color:inherit; font:inherit; border:none; text-decoration:underline; min-height:44px; cursor:pointer; }
+#capri-studio [role=status] { font-size:1.3rem; }

@@ -2,6 +2,10 @@
   const gate = document.querySelector('#capri-studio');
   if (!gate || window.Shopify?.theme?.role === 'main') return;
 
+  // The studio policy blocks injected scripts and inline configuration.
+  window.routes ??= { predictive_search_url: gate.dataset.search };
+  document.querySelectorAll('link[media="print"][onload*="media"]').forEach(link => link.media = "all");
+
   const pieces = {
     long: 'black-long-sleeve', tee: 'white-tee', darktee: 'black-tee',
     short: 'black-shorts', ice: 'white-shorts-set', set: 'black-shorts-set'
@@ -17,6 +21,7 @@
 
   function photo(key, alt = '') {
     const img = new Image();
+    img.dataset.studioPhoto = key;
     img.src = photos.get(key);
     img.alt = alt;
     return img;
@@ -71,7 +76,8 @@
           button.textContent = side === 'front' ? 'Front' : 'Back';
           button.setAttribute('aria-pressed', String(side === 'front'));
           button.onclick = () => {
-            image.src = photos.get(pieces[key] + '-' + side);
+            image.dataset.studioPhoto = pieces[key] + "-" + side;
+            image.src = photos.get(image.dataset.studioPhoto);
             image.alt = title + ' ' + side;
             for (const view of views.children) view.setAttribute('aria-pressed', String(view === button));
           };
@@ -97,19 +103,163 @@
     document.querySelector('#MainContent').append(end);
   }
 
-  gate.querySelector('input').onchange = event => {
-    const files = Array.from(event.target.files);
-    for (const name of names) {
-      const file = files.find(f => f.name === name + '.png');
-      if (!file) {
-        gate.querySelector('[role=status]').textContent = 'Folder missing ' + name + '.png';
-        return;
-      }
+  const picker = gate.querySelector('#studio-import');
+  const remember = gate.querySelector('#studio-save');
+  const replace = gate.querySelector('#studio-replace');
+  const clear = gate.querySelector('#studio-clear');
+  const status = gate.querySelector('[role=status]');
+  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('capri-studio') : null;
+
+  function busy(value) {
+    picker.disabled = replace.disabled = clear.disabled = value;
+  }
+
+  // One record and one transaction keep the previous set intact on quota failure.
+  async function storage(operation, images) {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('capri-studio', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('assets');
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error('Blocked'));
+      request.onsuccess = () => resolve(request.result);
+    });
+    try {
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('assets', operation === 'read' ? 'readonly' : 'readwrite');
+        const store = tx.objectStore('assets');
+        let request;
+        if (operation === 'read') request = store.get('current');
+        else if (operation === 'save') request = store.put(images, 'current');
+        else request = store.clear();
+        tx.oncomplete = () => resolve(request.result);
+        tx.onabort = () => reject(tx.error);
+      });
+    } finally {
+      db.close();
     }
-    for (const name of names) photos.set(name, URL.createObjectURL(files.find(f => f.name === name + '.png')));
-    compose();
-    gate.hidden = true;
-    window.dispatchEvent(new Event('resize'));
-    window.scrollTo(0, 0);
+  }
+
+  async function readFiles(files) {
+    const images = {};
+    for (const name of names) {
+      const matches = files.filter(file => file.name === name + '.png');
+      if (!matches.length) throw new Error('Missing ' + name + '.png');
+      if (matches.length > 1) throw new Error('Duplicate ' + name + '.png');
+      // Copy bytes, never a file handle, directory path or reference to the original.
+      images[name] = await matches[0].arrayBuffer();
+    }
+    return images;
+  }
+
+  async function prepare(images) {
+    const urls = new Map();
+    try {
+      for (const name of names) {
+        const bytes = images?.[name];
+        if (!(bytes instanceof ArrayBuffer) || bytes.byteLength < 24 ||
+            new DataView(bytes).getUint32(0) !== 0x89504e47) throw new Error('Invalid ' + name + '.png');
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+        urls.set(name, url);
+        const test = new Image();
+        test.src = url;
+        await test.decode();
+      }
+      return urls;
+    } catch (error) {
+      urls.forEach(url => URL.revokeObjectURL(url));
+      throw error;
+    }
+  }
+
+  function display(urls, message) {
+    const previous = [...photos.values()];
+    urls.forEach((url, name) => photos.set(name, url));
+    if (!previous.length) {
+      compose();
+      gate.querySelector('h1').hidden = true;
+      document.querySelector('#MainContent').append(gate);
+      replace.hidden = false;
+      window.dispatchEvent(new Event('resize'));
+      window.scrollTo(0, 0);
+    } else {
+      document.querySelectorAll('[data-studio-photo]').forEach(img => img.src = photos.get(img.dataset.studioPhoto));
+      previous.forEach(url => URL.revokeObjectURL(url));
+    }
+    picker.hidden = true;
+    replace.setAttribute('aria-expanded', 'false');
+    status.textContent = message;
+  }
+
+  replace.onclick = () => {
+    picker.hidden = !picker.hidden;
+    replace.setAttribute('aria-expanded', String(!picker.hidden));
   };
+
+  picker.onchange = async event => {
+    const input = event.target;
+    if (!input.files?.length) return;
+    const files = Array.from(input.files);
+    input.value = '';
+    busy(true);
+    status.textContent = 'Checking images…';
+    try {
+      const images = await readFiles(files);
+      const urls = await prepare(images);
+      let message = 'Temporary preview. Refresh restores any previous saved set.';
+      if (remember.checked) {
+        try {
+          await storage('save', images);
+          message = 'Saved in this browser.';
+        } catch (error) {
+          const reason = error?.name === 'QuotaExceededError' ? 'Storage full.' : 'Storage unavailable.';
+          message = reason + ' ' + message;
+        }
+      }
+      display(urls, message);
+    } catch (error) {
+      status.textContent = (error instanceof DOMException ? 'Unreadable image' : error.message) +
+        '. Choose a complete set of original PNGs. Saved files are unchanged.';
+    } finally {
+      busy(false);
+    }
+  };
+
+  clear.onclick = async () => {
+    if (!window.confirm('Clear all saved CAPRI assets from this preview origin and close the current preview?')) return;
+    busy(true);
+    try {
+      await storage('clear');
+      channel?.postMessage('clear');
+      location.reload();
+    } catch {
+      status.textContent = 'Deletion could not be verified. Clear site data in browser settings and close preview tabs.';
+      busy(false);
+    }
+  };
+  if (channel) channel.onmessage = event => {
+    if (event.data === 'clear') location.reload();
+  };
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) location.reload();
+  });
+
+  async function restore() {
+    try {
+      const images = await storage('read');
+      if (images === undefined) status.textContent = 'No saved assets.';
+      else {
+        try {
+          display(await prepare(images), 'Restored from this browser.');
+        } catch {
+          status.textContent = 'Saved images are incomplete or damaged. Import again or clear saved assets.';
+        }
+      }
+    } catch {
+      status.textContent = 'Local storage unavailable. You can still preview temporarily.';
+      remember.checked = false;
+    } finally {
+      busy(false);
+    }
+  }
+  restore();
 })();
