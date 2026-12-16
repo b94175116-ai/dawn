@@ -1,0 +1,24 @@
+{% if template.suffix == 'studio' and theme.role == 'unpublished' and request.design_mode == false %}
+  {{ 'capri-studio.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'capri-studio.js' | asset_url }}" defer="defer"></script>
+  <div id="capri-studio" class="page-width center" data-search="{{ routes.predictive_search_url | escape }}">
+    <h1>{{ section.settings.title | escape }}</h1>
+    <button type="button" id="studio-replace" aria-controls="studio-import" aria-expanded="false" hidden>Replace Assets</button>
+    <button type="button" id="studio-clear" disabled>Clear Saved Assets</button>
+    <fieldset id="studio-import" disabled>
+      <legend>Choose the extracted CAPRI folder or select all 18 required PNGs together.</legend>
+      <label>Folder <input id="studio-folder" type="file" webkitdirectory multiple accept=".png"></label>
+      <label>Files <input id="studio-files" type="file" multiple accept=".png,image/png"></label>
+      <label><input id="studio-save" type="checkbox" checked> Remember on this browser and preview domain</label>
+      <small>Use a trusted device. Other scripts on this origin could access saved files. Clear them before sharing it.</small>
+    </fieldset>
+    <div role="status">Checking local storage…</div>
+  </div>
+{% endif %}
+{% schema %}
+{
+  "name": "CAPRI private preview",
+  "enabled_on": {"templates": ["index", "collection"]},
+  "settings": [{"type":"text","id":"title","label":"Title","default":"Collection preview"}]
+}
+{% endschema %}

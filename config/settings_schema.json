@@ -1362,6 +1362,7 @@
   {
     "name": "t:settings_schema.search_input.name",
     "settings": [
+      {"type": "link_list", "id": "suggestions", "label": "Suggested links", "info": "Up to six links for empty searches and no results."},
       {
         "type": "checkbox",
         "id": "predictive_search_enabled",
@@ -1428,6 +1429,11 @@
         "label": "t:settings_schema.cart.settings.show_vendor.label",
         "default": false
       },
+      {"type": "text", "id": "empty_bag", "label": "Empty bag message"},
+      {"type": "checkbox", "id": "bag_return", "label": "Show continue shopping in bag", "default": true},
+      {"type": "checkbox", "id": "bag_empty_link", "label": "Show empty bag link", "default": true},
+      {"type": "url", "id": "bag_url", "label": "Shopping destination", "info": "Defaults to all products."},
+      {"type": "text", "id": "bag_label", "label": "Shopping link label"},
       {
         "type": "checkbox",
         "id": "show_cart_note",
@@ -1464,6 +1470,138 @@
         "id": "customer_account_menu",
         "default": "customer-account-main-menu",
         "label": "t:settings_schema.customer_accounts.settings.customer_account_menu.label"
+      }
+    ]
+  },
+  {
+    "name": "CAPRI",
+    "settings": [
+      {
+        "type": "range",
+        "id": "nav_size",
+        "label": "Navigation size (px)",
+        "default": 12,
+        "min": 11,
+        "max": 18,
+        "step": 1
+      },
+      {
+        "type": "range",
+        "id": "copy_size",
+        "label": "Body size (px)",
+        "default": 14,
+        "min": 13,
+        "max": 20,
+        "step": 1
+      },
+      {
+        "type": "range",
+        "id": "title_size",
+        "label": "Product card title (px)",
+        "default": 14,
+        "min": 12,
+        "max": 20,
+        "step": 1
+      },
+      {
+        "type": "range",
+        "id": "price_size",
+        "label": "Price (px)",
+        "default": 13,
+        "min": 12,
+        "max": 20,
+        "step": 1
+      },
+      {
+        "type": "range",
+        "id": "foot_size",
+        "label": "Footer text (px)",
+        "default": 12,
+        "min": 12,
+        "max": 18,
+        "step": 1
+      },
+      {
+        "type": "range",
+        "id": "tracking",
+        "label": "Heading spacing (1/1000 em)",
+        "default": -40,
+        "min": -70,
+        "max": 50,
+        "step": 5
+      },
+      {
+        "type": "range",
+        "id": "nav_tracking",
+        "label": "Menu spacing (1/1000 em)",
+        "default": 50,
+        "min": 0,
+        "max": 120,
+        "step": 5
+      },
+      {
+        "type": "select",
+        "id": "nav_weight",
+        "label": "Menu weight",
+        "default": "500",
+        "options": [
+          {
+            "value": "500",
+            "label": "500"
+          },
+          {
+            "value": "400",
+            "label": "400"
+          },
+          {
+            "value": "700",
+            "label": "700"
+          }
+        ]
+      },
+      {
+        "type": "header",
+        "content": "Product cards"
+      },
+      {
+        "type": "color",
+        "id": "photo_bg",
+        "label": "Photo background",
+        "default": "#F5F5F5"
+      },
+      {
+        "type": "checkbox",
+        "id": "swap",
+        "label": "Mobile second image button",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "chips",
+        "label": "Show Shopify color swatches",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "sold",
+        "label": "Show sold out badges",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "new_tag",
+        "label": "Product tag for new arrivals"
+      },
+      {
+        "type": "text",
+        "id": "new_label",
+        "label": "New arrival badge text"
+      },
+      {
+        "type": "color",
+        "id": "rule",
+        "label": "Divider color",
+        "default": "#E5E5E5"
       }
     ]
   }

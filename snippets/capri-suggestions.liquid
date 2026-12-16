@@ -1,0 +1,7 @@
+{% if settings.suggestions.links.size > 0 %}
+  <nav class="capri-suggestions" aria-label="{{ settings.suggestions.title | escape }}">
+    {% for link in settings.suggestions.links limit: 6 %}
+      <a class="link" href="{{ link.url | escape }}">{{ link.title | escape }}</a>
+    {% endfor %}
+  </nav>
+{% endif %}

@@ -30,22 +30,18 @@ class CartDrawer extends HTMLElement {
     if (triggeredBy) this.setActiveElement(triggeredBy);
     const cartDrawerNote = this.querySelector('[id^="Details-"] summary');
     if (cartDrawerNote && !cartDrawerNote.hasAttribute('role')) this.setSummaryAccessibility(cartDrawerNote);
-    // here the animation doesn't seem to always get triggered. A timeout seem to help
+    // Focus after opening even when the customer has disabled transitions.
+    const focusDrawer = () => {
+      if (!this.classList.contains('active')) return;
+      const container = this.querySelector('.drawer__inner-empty') || this.querySelector('#CartDrawer');
+      trapFocus(container, container.querySelector('.drawer__close') || container);
+    };
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) this.addEventListener('transitionend', focusDrawer, { once: true });
     setTimeout(() => {
       this.classList.add('animate', 'active');
+      if (reduced) focusDrawer();
     });
-
-    this.addEventListener(
-      'transitionend',
-      () => {
-        const containerToTrapFocusOn = this.classList.contains('is-empty')
-          ? this.querySelector('.drawer__inner-empty')
-          : document.getElementById('CartDrawer');
-        const focusElement = this.querySelector('.drawer__inner') || this.querySelector('.drawer__close');
-        trapFocus(containerToTrapFocusOn, focusElement);
-      },
-      { once: true },
-    );
 
     document.body.classList.add('overflow-hidden');
 

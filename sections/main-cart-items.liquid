@@ -32,16 +32,12 @@
   <div class="page-width">
     <div class="title-wrapper-with-link">
       <h1 class="title title--primary">{{ 'sections.cart.title' | t }}</h1>
-      <a href="{{ routes.all_products_collection_url }}" class="underlined-link">
-        {{- 'general.continue_shopping' | t -}}
-      </a>
+      {% render 'capri-shopping-link' %}
     </div>
 
     <div class="cart__warnings">
-      <h1 class="cart__empty-text">{{ 'sections.cart.empty' | t }}</h1>
-      <a href="{{ routes.all_products_collection_url }}" class="button">
-        {{ 'general.continue_shopping' | t }}
-      </a>
+      <h1 tabindex="-1" class="cart__empty-text">{% if settings.empty_bag != blank %}{{ settings.empty_bag | escape }}{% else %}{{ 'sections.cart.empty' | t }}{% endif %}</h1>
+      {% render 'capri-shopping-link', empty_bag: true %}
 
       {%- if shop.customer_accounts_enabled and customer == null -%}
         <h2 class="cart__login-title">{{ 'sections.cart.login.title' | t }}</h2>

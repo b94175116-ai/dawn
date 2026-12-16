@@ -2,6 +2,10 @@
 <html class="js" lang="{{ request.locale.iso_code }}">
   <head>
     <meta charset="utf-8">
+    {% if template.suffix == 'studio' and theme.role == 'unpublished' and request.design_mode == false %}
+      {% assign studio_scripts = 'capri-studio.js' | asset_url | split: '/assets/capri-studio.js' | first | remove_first: 'https:' %}
+      <meta http-equiv="Content-Security-Policy" content="script-src https:{{ studio_scripts | escape }}/assets/ https:{{ studio_scripts | escape }}/compiled_assets/scripts.js; connect-src 'self'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'">
+    {% endif %}
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="">
@@ -66,6 +70,7 @@
     {{ content_for_header }}
 
     {%- liquid
+      assign menu_font = settings.type_body_font | font_modify: 'weight', settings.nav_weight
       assign body_font_bold = settings.type_body_font | font_modify: 'weight', 'bold'
       assign body_font_italic = settings.type_body_font | font_modify: 'style', 'italic'
       assign body_font_bold_italic = body_font_bold | font_modify: 'style', 'italic'
@@ -73,10 +78,15 @@
 
     {% style %}
       {{ settings.type_body_font | font_face: font_display: 'swap' }}
+      {% if menu_font and settings.nav_weight == '500' %}
+        {{ menu_font | font_face: font_display: 'swap' }}
+      {% endif %}
       {{ body_font_bold | font_face: font_display: 'swap' }}
       {{ body_font_italic | font_face: font_display: 'swap' }}
       {{ body_font_bold_italic | font_face: font_display: 'swap' }}
-      {{ settings.type_header_font | font_face: font_display: 'swap' }}
+      {% unless settings.type_header_font == body_font_bold or settings.type_header_font == settings.type_body_font %}
+        {{ settings.type_header_font | font_face: font_display: 'swap' }}
+      {% endunless %}
 
       {% for scheme in settings.color_schemes -%}
         {% assign scheme_classes = scheme_classes | append: ', .color-' | append: scheme.id %}
@@ -126,6 +136,16 @@
       :root {
         --font-body-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
         --font-body-style: {{ settings.type_body_font.style }};
+        --nav-size: {{ settings.nav_size }}px;
+        --copy-size: {{ settings.copy_size }}px;
+        --title-size: {{ settings.title_size }}px;
+        --price-size: {{ settings.price_size }}px;
+        --foot-size: {{ settings.foot_size }}px;
+        --tracking: {{ settings.tracking | divided_by: 1000.0 }}em;
+        --nav-tracking: {{ settings.nav_tracking | divided_by: 1000.0 }}em;
+        --nav-weight: {{ settings.nav_weight }};
+        --photo-bg: {{ settings.photo_bg }};
+        --rule: {{ settings.rule }};
         --font-body-weight: {{ settings.type_body_font.weight }};
         --font-body-weight-bold: {{ settings.type_body_font.weight | plus: 300 | at_most: 1000 }};
 
@@ -319,9 +339,16 @@
         document.documentElement.classList.add('shopify-design-mode');
       }
     </script>
+    {{ 'capri.css' | asset_url | stylesheet_tag }}
+    {% if request.page_type == 'collection' or request.page_type == 'index' %}
+      {{ 'capri-catalog.css' | asset_url | stylesheet_tag }}
+      <script src="{{ 'capri-catalog.js' | asset_url }}" defer="defer"></script>
+    {% endif %}
+    <script src="{{ 'capri.js' | asset_url }}" defer="defer"></script>
   </head>
 
-  <body class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
+  <body data-capri="phase-4" class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
+    <template id="CapriViewStart"></template>
     <a class="skip-to-content-link button visually-hidden" href="#MainContent">
       {{ 'accessibility.skip_to_text' | t }}
     </a>
@@ -343,6 +370,7 @@
     </main>
 
     {% sections 'footer-group' %}
+    <template id="CapriViewEnd"></template>
 
     <ul hidden>
       <li id="a11y-refresh-page-message">{{ 'accessibility.refresh_page' | t }}</li>
@@ -401,5 +429,6 @@
     {%- if settings.cart_type == 'drawer' -%}
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
+    {% section 'capri-radio' %}
   </body>
 </html>

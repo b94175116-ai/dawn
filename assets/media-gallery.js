@@ -77,6 +77,14 @@ if (!customElements.get('media-gallery')) {
           .querySelectorAll('button')
           .forEach((element) => element.removeAttribute('aria-current'));
         thumbnail.querySelector('button').setAttribute('aria-current', true);
+        if (this.mql.matches && this.closest('.capri-rail.product--thumbnail')) {
+          const rail = this.elements.thumbnails;
+          const item = thumbnail.getBoundingClientRect();
+          const bounds = rail.getBoundingClientRect();
+          if (item.top < bounds.top) rail.scrollTop += item.top - bounds.top;
+          else if (item.bottom > bounds.bottom) rail.scrollTop += item.bottom - bounds.bottom;
+          return;
+        }
         if (this.elements.thumbnails.isSlideVisible(thumbnail, 10)) return;
 
         this.elements.thumbnails.slider.scrollTo({ left: thumbnail.offsetLeft });

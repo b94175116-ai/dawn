@@ -1,3 +1,4 @@
+{% if request.design_mode or section.settings.collection.products.size > 0 %}
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 
@@ -215,6 +216,8 @@
   </div>
 </div>
 
+{% endif %}
+
 {% schema %}
 {
   "name": "t:sections.featured-collection.name",
@@ -374,6 +377,7 @@
       "type": "select",
       "id": "image_ratio",
       "options": [
+        { "value": "landscape", "label": "Landscape" },
         {
           "value": "adapt",
           "label": "t:sections.featured-collection.settings.image_ratio.options__1.label"
@@ -521,6 +525,7 @@
     }
   ],
   "presets": [
+    {"name": "CAPRI new arrivals", "settings": {"title": "New arrivals", "image_ratio": "portrait", "columns_desktop": 4, "columns_mobile": "2", "show_secondary_image": true}},
     {
       "name": "t:sections.featured-collection.presets.name"
     }

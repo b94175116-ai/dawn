@@ -1,3 +1,17 @@
+{% liquid
+  assign desktop_menu = section.settings.menu_type_desktop
+  assign logo_position = section.settings.logo_position
+  assign mobile_position = section.settings.mobile_logo_position
+  if request.page_type == 'collection' or request.page_type == 'index'
+    unless section.settings.campaign_position == 'native'
+      assign mobile_position = section.settings.campaign_position
+      assign logo_position = 'middle-' | append: mobile_position
+      if section.settings.campaign_minimal
+        assign desktop_menu = 'drawer'
+      endif
+    endunless
+  endif
+%}
 <link rel="stylesheet" href="{{ 'component-list-menu.css' | asset_url }}" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="{{ 'component-search.css' | asset_url }}" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="{{ 'component-menu-drawer.css' | asset_url }}" media="print" onload="this.media='all'">
@@ -12,7 +26,7 @@
   <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
 {%- endif -%}
 
-{%- if section.settings.menu_type_desktop == 'mega' -%}
+{%- if desktop_menu == 'mega' -%}
   <link rel="stylesheet" href="{{ 'component-mega-menu.css' | asset_url }}" media="print" onload="this.media='all'">
 {%- endif -%}
 
@@ -28,7 +42,7 @@
     }
   {%- endif -%}
 
-  {%- if section.settings.menu_type_desktop != "drawer" -%}
+  {%- if desktop_menu != "drawer" -%}
     @media screen and (min-width: 990px) {
       header-drawer {
         display: none;
@@ -100,6 +114,10 @@
   }
 </style>
 
+{%- assign header_factor = 1 -%}
+{%- if template.suffix == "studio" -%}
+  {%- assign header_factor = 0.5 -%}
+{%- endif -%}
 {%- style -%}
   .header {
     padding: {{ section.settings.padding_top | times: 0.5 | round: 0 }}px 3rem {{ section.settings.padding_bottom | times: 0.5 | round: 0 }}px 3rem;
@@ -118,8 +136,8 @@
 
   @media screen and (min-width: 990px) {
     .header {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
+      padding-top: {{ section.settings.padding_top | times: header_factor }}px;
+      padding-bottom: {{ section.settings.padding_bottom | times: header_factor }}px;
     }
   }
 {%- endstyle -%}
@@ -146,7 +164,14 @@
   {% if header_tag == 'sticky-header' %}
     data-sticky-type="{{ section.settings.sticky_header_type }}"
   {% endif %}
-  class="header-wrapper color-{{ section.settings.color_scheme }} gradient{% if section.settings.show_line_separator %} header-wrapper--border-bottom{% endif %}"
+  style="--mobile-logo: {{ section.settings.mobile_width }}px; --bar: {{ section.settings.min_height }}px; --mobile-bar: {{ section.settings.mobile_height }}px; --overlay-ink: {{ section.settings.ink.red }}, {{ section.settings.ink.green }}, {{ section.settings.ink.blue }}"
+  {% if request.page_type == 'collection' or request.page_type == 'index' %}
+    data-capri-position="{{ section.settings.campaign_position }}"
+    data-capri-overlay="{{ section.settings.campaign_overlay }}"
+    data-capri-minimal="{{ section.settings.campaign_minimal }}"
+    data-capri-tone="{{ section.settings.campaign_tone }}"
+  {% endif %}
+  class="header-wrapper{% unless section.settings.count %} no-count{% endunless %}{% if section.settings.overlay and request.page_type == 'index' and section.settings.campaign_position == 'native' %} capri-overlay{% endif %} color-{{ section.settings.color_scheme }} gradient{% if section.settings.show_line_separator %} header-wrapper--border-bottom{% endif %}"
 >
   {%- liquid
     assign social_links = false
@@ -164,14 +189,14 @@
       assign language_selector = true
     endif
   -%}
-  <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu != blank %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if country_selector or language_selector %} header--has-localizations{% endif %}">
+  <header class="header header--{{ logo_position }} header--mobile-{{ mobile_position }} page-width{% if desktop_menu == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu.links != blank %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if country_selector or language_selector %} header--has-localizations{% endif %}">
     {%- liquid
       assign render_search_left = false
-      if section.settings.logo_position == 'top-center' or section.settings.menu == blank or shop.customer_accounts_enabled
+      if logo_position == 'top-center' or section.settings.menu.links == blank or shop.customer_accounts_enabled
         assign render_search_left = true
       endif
 
-      if section.settings.menu != blank
+      if section.settings.menu.links != blank
         render 'header-drawer', show_country_selector: country_selector, show_language_selector: language_selector, show_social_links: social_links
       endif
 
@@ -180,12 +205,14 @@
       endif
     -%}
 
-    {%- if section.settings.logo_position != 'middle-center' -%}
+    {%- if logo_position != 'middle-center' -%}
       {%- if request.page_type == 'index' -%}
         <h1 class="header__heading">
       {%- endif -%}
       <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
-        {%- if settings.logo != blank -%}
+        {%- if section.settings.vector != blank -%}
+          <img class="header__heading-logo capri-svg" src="{{ section.settings.vector | escape }}" width="{{ settings.logo_width }}" height="{{ settings.logo_width | divided_by: 3 }}" alt="{{ section.settings.wordmark | default: shop.name | escape }}">
+        {%- elsif settings.logo != blank -%}
           <div class="header__heading-logo-wrapper">
             {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
             {%- assign logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio -%}
@@ -205,7 +232,13 @@
             }}
           </div>
         {%- else -%}
-          <span class="h2">{{ shop.name }}</span>
+          {%- if section.settings.wordmark != blank -%}
+            <span class="capri-mark" style="--mark-size: {{ settings.logo_width | divided_by: 3.2 }}px">
+              {{- section.settings.wordmark | escape -}}
+            </span>
+          {%- else -%}
+            <span class="h2">{{ shop.name | escape }}</span>
+          {%- endif -%}
         {%- endif -%}
       </a>
       {%- if request.page_type == 'index' -%}
@@ -214,21 +247,23 @@
     {%- endif -%}
 
     {%- liquid
-      if section.settings.menu != blank
-        if section.settings.menu_type_desktop == 'dropdown'
+      if section.settings.menu.links != blank
+        if desktop_menu == 'dropdown'
           render 'header-dropdown-menu'
-        elsif section.settings.menu_type_desktop != 'drawer'
+        elsif desktop_menu != 'drawer'
           render 'header-mega-menu'
         endif
       endif
     %}
 
-    {%- if section.settings.logo_position == 'middle-center' -%}
+    {%- if logo_position == 'middle-center' -%}
       {%- if request.page_type == 'index' -%}
         <h1 class="header__heading">
       {%- endif -%}
       <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
-        {%- if settings.logo != blank -%}
+        {%- if section.settings.vector != blank -%}
+          <img class="header__heading-logo capri-svg" src="{{ section.settings.vector | escape }}" width="{{ settings.logo_width }}" height="{{ settings.logo_width | divided_by: 3 }}" alt="{{ section.settings.wordmark | default: shop.name | escape }}">
+        {%- elsif settings.logo != blank -%}
           <div class="header__heading-logo-wrapper">
             {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
             {%- assign logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio -%}
@@ -248,7 +283,13 @@
             }}
           </div>
         {%- else -%}
-          <span class="h2">{{ shop.name }}</span>
+          {%- if section.settings.wordmark != blank -%}
+            <span class="capri-mark" style="--mark-size: {{ settings.logo_width | divided_by: 3.2 }}px">
+              {{- section.settings.wordmark | escape -}}
+            </span>
+          {%- else -%}
+            <span class="h2">{{ shop.name | escape }}</span>
+          {%- endif -%}
         {%- endif -%}
       </a>
       {%- if request.page_type == 'index' -%}
@@ -283,6 +324,9 @@
       {% render 'header-search', input_id: 'Search-In-Modal' %}
 
       {%- if shop.customer_accounts_enabled -%}
+        {% if template.suffix == 'studio' and theme.role == 'unpublished' %}
+          <a href="{{ routes.account_url }}" class="header__icon header__icon--account link focus-inset" aria-label="{{ 'customer.account.title' | t | escape }}"><span class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span></a>
+        {% else %}
         <shopify-account
           menu="{{ settings.customer_account_menu | default: 'customer-account-main-menu' }}"
           class="header__icon header__icon--account link focus-inset"
@@ -290,6 +334,7 @@
           <span slot="signed-out-avatar" class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
           <span slot="signed-out-avatar" class="visually-hidden">{{ 'customer.log_in' | t }}</span>
         </shopify-account>
+        {% endif %}
       {%- endif -%}
 
       {%- for block in section.blocks -%}
@@ -322,7 +367,7 @@
 {%- if settings.cart_type == 'notification' -%}
   {%- render 'cart-notification',
     color_scheme: section.settings.color_scheme,
-    desktop_menu_type: section.settings.menu_type_desktop
+    desktop_menu_type: desktop_menu
   -%}
 {%- endif -%}
 
@@ -504,6 +549,23 @@
   "class": "section-header",
   "max_blocks": 3,
   "settings": [
+    {"type": "select", "id": "campaign_position", "label": "Home and collection logo", "options": [{"value": "left", "label": "Left"}, {"value": "center", "label": "Center"}, {"value": "native", "label": "Use standard header"}], "default": "left"},
+    {"type": "checkbox", "id": "campaign_overlay", "label": "Overlay home and collection campaigns", "default": true},
+    {"type": "checkbox", "id": "campaign_minimal", "label": "Compact campaign menu", "default": true},
+    {"type": "select", "id": "campaign_tone", "label": "Overlay contrast", "options": [{"value": "auto", "label": "Automatic"}, {"value": "black", "label": "Dark ink"}, {"value": "white", "label": "Light ink"}], "default": "auto"},
+    {"type": "range", "id": "mobile_width", "label": "Mobile logo width (px)", "default": 94, "min": 50, "max": 180, "step": 2},
+    {"type": "range", "id": "min_height", "label": "Desktop minimum height (px)", "default": 72, "min": 48, "max": 120, "step": 2},
+    {"type": "range", "id": "mobile_height", "label": "Mobile minimum height (px)", "default": 60, "min": 48, "max": 96, "step": 2},
+    {"type": "checkbox", "id": "count", "label": "Show bag count", "default": true},
+    {"type": "checkbox", "id": "overlay", "label": "Standard header homepage overlay", "default": false},
+    {"type": "color", "id": "ink", "label": "Transparent header text and icons", "default": "#FFFFFF"},
+    {"type": "url", "id": "vector", "label": "Optional SVG logo URL", "info": "Paste an SVG URL from Shopify Files. Overrides the image logo."},
+    {
+      "type": "text",
+      "id": "wordmark",
+      "label": "Wordmark when no logo is uploaded",
+      "info": "Use the theme logo width to resize it. Leave blank for the store name."
+    },
     {
       "type": "select",
       "id": "logo_position",

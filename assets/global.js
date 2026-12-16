@@ -68,21 +68,24 @@ class HTMLUpdateUtility {
   }
 }
 
-document.querySelectorAll('[id^="Details-"] summary').forEach((summary) => {
-  summary.setAttribute('role', 'button');
-  summary.setAttribute('aria-expanded', summary.parentNode.hasAttribute('open'));
+function initDawnSummaries() {
+  document.querySelectorAll('[id^="Details-"] summary').forEach((summary) => {
+    summary.setAttribute('role', 'button');
+    summary.setAttribute('aria-expanded', summary.parentNode.hasAttribute('open'));
 
-  if (summary.nextElementSibling.getAttribute('id')) {
-    summary.setAttribute('aria-controls', summary.nextElementSibling.id);
-  }
+    if (summary.nextElementSibling.getAttribute('id')) {
+      summary.setAttribute('aria-controls', summary.nextElementSibling.id);
+    }
 
-  summary.addEventListener('click', (event) => {
-    event.currentTarget.setAttribute('aria-expanded', !event.currentTarget.closest('details').hasAttribute('open'));
+    summary.addEventListener('click', (event) => {
+      event.currentTarget.setAttribute('aria-expanded', !event.currentTarget.closest('details').hasAttribute('open'));
+    });
+
+    if (summary.closest('header-drawer, menu-drawer')) return;
+    summary.parentElement.addEventListener('keyup', onKeyUpEscape);
   });
-
-  if (summary.closest('header-drawer, menu-drawer')) return;
-  summary.parentElement.addEventListener('keyup', onKeyUpEscape);
-});
+}
+initDawnSummaries();
 
 const trapFocusHandlers = {};
 
@@ -890,7 +893,8 @@ class SlideshowComponent extends SliderComponent {
       this.sliderAutoplayButton = this.querySelector('.slideshow__autoplay');
       this.sliderAutoplayButton.addEventListener('click', this.autoPlayToggle.bind(this));
       this.autoplayButtonIsSetToPlay = true;
-      this.play();
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.autoPlayToggle();
+      else this.play();
     } else {
       this.reducedMotion.matches || this.announcementBarArrowButtonWasClicked ? this.pause() : this.play();
     }
@@ -1006,7 +1010,7 @@ class SlideshowComponent extends SliderComponent {
 
   setSlideVisibility(event) {
     this.sliderItemsToShow.forEach((item, index) => {
-      const linkElements = item.querySelectorAll('a');
+      const linkElements = item.querySelectorAll('a, .capri-play');
       if (index === this.currentPage - 1) {
         if (linkElements.length)
           linkElements.forEach((button) => {

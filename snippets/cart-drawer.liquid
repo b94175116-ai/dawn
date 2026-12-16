@@ -33,7 +33,7 @@
         <div class="drawer__inner-empty">
           <div class="cart-drawer__warnings center{% if settings.cart_drawer_collection != blank %} cart-drawer__warnings--has-collection{% endif %}">
             <div class="cart-drawer__empty-content">
-              <h2 class="cart__empty-text">{{ 'sections.cart.empty' | t }}</h2>
+              <h2 class="cart__empty-text">{% if settings.empty_bag != blank %}{{ settings.empty_bag | escape }}{% else %}{{ 'sections.cart.empty' | t }}{% endif %}</h2>
               <button
                 class="drawer__close"
                 type="button"
@@ -44,9 +44,7 @@
                   {{- 'icon-close.svg' | inline_asset_content -}}
                 </span>
               </button>
-              <a href="{{ routes.all_products_collection_url }}" class="button">
-                {{ 'general.continue_shopping' | t }}
-              </a>
+              {% render 'capri-shopping-link', empty_bag: true %}
 
               {%- if shop.customer_accounts_enabled and customer == null -%}
                 <p class="cart__login-title h3">{{ 'sections.cart.login.title' | t }}</p>
@@ -574,6 +572,7 @@
 
         <!-- CTAs -->
 
+        {% unless cart == empty %}{% render 'capri-shopping-link' %}{% endunless %}
         <div class="cart__ctas" {{ block.shopify_attributes }}>
           <button
             type="submit"

@@ -10,6 +10,8 @@
   {% endif %}
 >
   {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+  {{ 'capri-product.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'capri-product.js' | asset_url }}" defer="defer"></script>
   {{ 'component-accordion.css' | asset_url | stylesheet_tag }}
   {{ 'component-price.css' | asset_url | stylesheet_tag }}
   {{ 'component-slider.css' | asset_url | stylesheet_tag }}
@@ -74,12 +76,12 @@
 
   {% assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' %}
   <product-component view-event-payload="{{ product | standard_event_data: 'view', context: 'page' | escape }}">
-    <div class="page-width">
-      <div class="product product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
+    <div class="page-width{% if section.settings.wide %} capri-wide{% endif %}">
+      <div style="--info-gap: {{ section.settings.info_gap }}px" class="product capri-product{% if section.settings.rail %} capri-rail{% endif %}{% unless section.settings.pager %} capri-no-counter{% endunless %} product--{{ section.settings.media_size }} product--{{ section.settings.media_position }} product--{{ section.settings.gallery_layout }} product--mobile-{{ section.settings.mobile_thumbnails }} grid grid--1-col {% if product.media.size > 0 %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
         <div class="grid__item product__media-wrapper">
           {% render 'product-media-gallery', variant_images: variant_images %}
         </div>
-        <div class="product__info-wrapper grid__item{% if settings.page_width > 1400 and section.settings.media_size == "small" %} product__info-wrapper--extra-padding{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+        <div class="product__info-wrapper grid__item{% if settings.page_width > 1400 and section.settings.media_size == "small" %} product__info-wrapper--extra-padding{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger {% if section.settings.dock %}animate--fade-in{% else %}animate--slide-in{% endif %}{% endif %}">
           <section
             id="ProductInfo-{{ section.id }}"
             class="product__info-container{% if section.settings.enable_sticky_info %} product__column-sticky{% endif %}"
@@ -452,6 +454,8 @@
                       </volume-pricing>
                     {%- endif -%}
                   </div>
+                {%- when 'capri_guide', 'capri_detail' -%}
+                  {% render 'capri-information', block: block, product: product %}
                 {%- when 'popup' -%}
                   <modal-opener
                     class="product-popup-modal__opener quick-add-hidden"
@@ -496,6 +500,11 @@
                     section_id: section.id,
                     show_pickup_availability: true
                   -%}
+                  {% if section.settings.dock %}
+                    <capri-dock class="quick-add-hidden" hidden>
+                      <button type="button" class="button button--full-width" disabled></button>
+                    </capri-dock>
+                  {% endif %}
                 {%- when 'rating' -%}
                   {%- if product.metafields.reviews.rating.value != blank -%}
                     <div class="rating-wrapper">
@@ -756,6 +765,8 @@
   "tag": "section",
   "class": "section",
   "blocks": [
+    {"type": "capri_guide", "name": "Size guide", "limit": 1, "settings": [{"type": "text", "id": "label", "label": "Button label", "default": "Size guide"}, {"type": "page", "id": "page", "label": "Fallback page", "info": "Product size guide takes priority."}, {"type": "richtext", "id": "notes", "label": "Fallback sizing notes"}]},
+    {"type": "capri_detail", "name": "Product detail", "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "Details"}, {"type": "select", "id": "source", "label": "Product metafield", "default": "materials", "options": [{"value": "materials", "label": "Materials and composition"}, {"value": "fit", "label": "Fit"}, {"value": "model", "label": "Model measurements"}, {"value": "care", "label": "Care instructions"}, {"value": "shipping", "label": "Shipping and returns"}]}, {"type": "richtext", "id": "content", "label": "Fallback content or dynamic source"}]},
     {
       "type": "@app"
     },
@@ -2151,6 +2162,14 @@
     }
   ],
   "settings": [
+    {"type": "header", "content": "CAPRI product layout"},
+    {"type": "range", "id": "info_gap", "label": "Information spacing (px)", "default": 18, "min": 8, "max": 40, "step": 2},
+    {"type": "checkbox", "id": "rail", "label": "Vertical rail in Thumbnail layout", "default": false},
+    {"type": "checkbox", "id": "pager", "label": "Mobile gallery counter", "default": true},
+    {"type": "checkbox", "id": "wide", "label": "Expand product beyond page width", "default": false},
+    {"type": "checkbox", "id": "dock", "label": "Mobile bag button after scrolling past purchase controls", "default": false},
+    {"type": "text", "id": "bag_text", "label": "Available button label", "info": "Blank uses the translated Shopify label."},
+    {"type": "checkbox", "id": "solid", "label": "Solid purchase button", "default": true},
     {
       "type": "checkbox",
       "id": "enable_sticky_info",

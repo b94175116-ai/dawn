@@ -1,0 +1,193 @@
+.capri-wide.page-width {
+  max-width: none;
+}
+
+.capri-product .product__info-container > * + *,
+.capri-product .product__info-container .product-form,
+.capri-product .product__info-container .product__description {
+  margin-block: var(--info-gap) 0;
+}
+
+.capri-product .product__info-container .product__title h1 {
+  font-size: calc(var(--font-heading-scale) * clamp(2.6rem, 2.5vw, 4rem));
+  letter-spacing: var(--tracking);
+}
+
+.capri-product .product__info-container .price {
+  font-size: max(1.5rem, var(--price-size));
+  letter-spacing: normal;
+}
+
+.capri-product .product-form__input--pill input[type='radio'] + label {
+  min-width: 4.8rem;
+  min-height: 4.6rem;
+  padding: 1.5rem;
+  border-radius: 0;
+  font-size: 1.4rem;
+}
+
+.capri-product .product-form__input--pill input[type='radio']:is(.disabled, :disabled) + label {
+  text-decoration: line-through;
+  border-style: dashed;
+}
+
+.capri-product .product-form__submit,
+.capri-product capri-dock .button {
+  min-height: 5.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--nav-tracking);
+}
+
+.capri-detail {
+  border-top: 1px solid var(--rule);
+}
+
+.capri-detail summary,
+.capri-guide-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 4.8rem;
+  gap: 1rem;
+}
+
+.capri-detail summary {
+  font-weight: var(--font-body-weight-bold);
+}
+
+.capri-detail summary span::before {
+  content: '+';
+}
+
+.capri-detail[open] summary span::before {
+  content: '−';
+}
+
+capri-guide {
+  display: block;
+}
+
+capri-guide button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+capri-guide dialog {
+  width: min(72rem, 94vw);
+  max-height: 88dvh;
+  margin: auto;
+  padding: clamp(1.6rem, 4vw, 4rem);
+  border: 0;
+  color: rgb(var(--color-foreground));
+  background: rgb(var(--color-background));
+  overscroll-behavior: contain;
+}
+
+capri-guide dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.capri-guide-head svg {
+  width: 1.6rem;
+}
+
+.capri-guide-content {
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+}
+
+.capri-guide-content table {
+  width: 100%;
+  table-layout: auto;
+  overflow-wrap: normal;
+}
+
+@media (min-width: 750px) {
+  .capri-rail.product--thumbnail media-gallery:has(.thumbnail-slider) {
+    display: grid;
+    grid-template-columns: clamp(5rem, 6vw, 9rem) minmax(0, 1fr);
+    gap: 1.2rem;
+  }
+
+  .capri-rail.product--thumbnail .thumbnail-slider {
+    grid-area: 1 / 1;
+    align-self: start;
+    max-height: 75vh;
+    overflow-y: auto;
+    margin: 0;
+  }
+
+  .capri-rail.product--thumbnail .thumbnail-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+    padding: 0.4rem;
+  }
+
+  .capri-rail.product--thumbnail .thumbnail-list__item {
+    width: 100%;
+  }
+}
+
+@media (max-width: 749px) {
+  .capri-product .product__info-wrapper {
+    min-width: 0;
+  }
+
+  .capri-product:not(.product--mobile-columns) .product__media-list.slider--mobile {
+    width: 100%;
+    margin-inline: 0;
+    scroll-padding-left: 0;
+  }
+
+  .capri-product:not(.product--mobile-columns) .product__media-list.slider--mobile .product__media-item {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: 0;
+    padding: 0;
+  }
+
+  .capri-no-counter .slider-counter {
+    display: none;
+  }
+
+  .capri-product capri-dock:not([hidden]) {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 3;
+    background: rgb(var(--color-background));
+    padding: 1rem 1.5rem calc(1rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--rule);
+  }
+
+  .capri-product:has(capri-dock) :focus-visible {
+    scroll-margin-bottom: 10rem;
+  }
+}
+
+@media (min-width: 750px) {
+  .capri-rail.product--thumbnail .thumbnail-slider .slider-button {
+    display: none;
+  }
+
+  .capri-rail.product--thumbnail [id^='GalleryViewer'] {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 749px) {
+  .capri-product:not(.product--mobile-columns) .product__media-list.slider--mobile::after {
+    content: none;
+  }
+
+  .capri-product:has(capri-dock) .product__info-container {
+    padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+  }
+}

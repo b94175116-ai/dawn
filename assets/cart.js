@@ -15,8 +15,7 @@ customElements.define('cart-remove-button', CartRemoveButton);
 class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement) {
   constructor() {
     super();
-    this.lineItemStatusElement =
-      document.getElementById('shopping-cart-line-item-status') || document.getElementById('CartDrawer-LineItemStatus');
+    this.inDrawer = this.tagName === 'CART-DRAWER-ITEMS';
 
     this.debouncedOnChange = debounce((event) => {
       this.onChange(event);
@@ -35,6 +34,10 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
       input.removeEventListener('change', onChange);
       if (this.enterPressedInput !== input) input.focus();
     });
+  }
+
+  get lineItemStatusElement() {
+    return document.getElementById(this.inDrawer ? 'CartDrawer-LineItemStatus' : 'shopping-cart-line-item-status');
   }
 
   cartUpdateUnsubscriber = undefined;
@@ -114,7 +117,7 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
   }
 
   resetQuantityInput(id) {
-    const input = this.querySelector(`#Quantity-${id}`);
+    const input = this.querySelector(this.inDrawer ? `#Drawer-quantity-${id}` : `#Quantity-${id}`);
     input.value = input.getAttribute('value');
     this.isEnterPressed = false;
   }
@@ -134,7 +137,9 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
     const index = event.target.dataset.index;
     let message = '';
 
-    if (inputValue < event.target.dataset.min) {
+    if (!Number.isInteger(Number(event.target.value)) || !Number.isFinite(inputValue)) {
+      message = window.cartStrings.error;
+    } else if (inputValue < event.target.dataset.min) {
       message = window.quickOrderListStrings.min_error.replace('[min]', event.target.dataset.min);
     } else if (inputValue > parseInt(event.target.max)) {
       message = window.quickOrderListStrings.max_error.replace('[max]', event.target.max);
@@ -198,12 +203,18 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
           console.error(e);
         });
     } else {
-      return fetch(`${routes.cart_url}?section_id=main-cart-items`)
+      // Refresh page line items and totals together after an external add.
+      return fetch(routes.cart_url)
         .then((response) => response.text())
         .then((responseText) => {
           const html = new DOMParser().parseFromString(responseText, 'text/html');
           const sourceQty = html.querySelector('cart-items');
+          const footer = document.getElementById('main-cart-footer');
+          const updatedFooter = html.getElementById('main-cart-footer');
+          if (!sourceQty) return;
+          this.classList.toggle('is-empty', sourceQty.classList.contains('is-empty'));
           this.innerHTML = sourceQty.innerHTML;
+          if (footer && updatedFooter) footer.replaceWith(updatedFooter);
         })
         .catch((e) => {
           console.error(e);
@@ -251,6 +262,16 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
 
     // Cache sections before the fetch so we read dataset.id while elements still exist in the DOM
     const sectionsToRender = this.getSectionsToRender();
+    // Shopify supports up to five bundled sections. Keep both surfaces in one response.
+    const page = document.getElementById('main-cart-items')?.closest('cart-items');
+    const drawer = document.querySelector('cart-drawer-items');
+    const errors = document.getElementById(this.inDrawer ? 'CartDrawer-CartErrors' : 'cart-errors');
+    if (errors) errors.textContent = '';
+    if (page && drawer) {
+      const other = this.inDrawer ? page : drawer;
+      const existing = new Set(sectionsToRender.map(({ section }) => section));
+      sectionsToRender.push(...other.getSectionsToRender().filter(({ section }) => !existing.has(section)));
+    }
 
     const body = JSON.stringify({
       line,
@@ -266,6 +287,10 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
       })
       .then((state) => {
         const parsedState = JSON.parse(state);
+        if (!parsedState.errors && (!saved || !parsedState.sections)) {
+          saved = false;
+          throw new Error('Cart response incomplete');
+        }
 
         if (parsedState.errors) {
           saved = false;
@@ -276,9 +301,8 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
         }
 
         CartPerformance.measure(`${eventTarget}:paint-updated-sections`, () => {
-          const quantityElement =
-            document.getElementById(`Quantity-${line}`) || document.getElementById(`Drawer-quantity-${line}`);
-          const items = document.querySelectorAll('.cart-item');
+          const quantityElement = quantityInput;
+          const items = this.querySelectorAll('.cart-item');
 
           if (parsedState.errors) {
             quantityElement.value = quantityElement.getAttribute('value');
@@ -289,6 +313,17 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
             return;
           }
 
+          // Validate the full response before replacing either cart surface.
+          const updates = sectionsToRender.map(({ id, section, selector }) => {
+            const target = document.getElementById(id);
+            return {
+              target: target.querySelector(selector) || target,
+              html: this.getSectionInnerHTML(parsedState.sections[section], selector),
+            };
+          });
+          const pageError = document.getElementById('cart-errors');
+          if (pageError) pageError.textContent = '';
+          page?.classList.toggle('is-empty', parsedState.item_count === 0);
           this.classList.toggle('is-empty', parsedState.item_count === 0);
           const cartDrawerWrapper = document.querySelector('cart-drawer');
           const cartFooter = document.getElementById('main-cart-footer');
@@ -296,14 +331,8 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
           if (cartFooter) cartFooter.classList.toggle('is-empty', parsedState.item_count === 0);
           if (cartDrawerWrapper) cartDrawerWrapper.classList.toggle('is-empty', parsedState.item_count === 0);
 
-          sectionsToRender.forEach((section) => {
-            const elementToReplace =
-              document.getElementById(section.id).querySelector(section.selector) ||
-              document.getElementById(section.id);
-            elementToReplace.innerHTML = this.getSectionInnerHTML(
-              parsedState.sections[section.section],
-              section.selector
-            );
+          updates.forEach(({ target, html }) => {
+            target.innerHTML = html;
           });
           const updatedValue = parsedState.items[line - 1] ? parsedState.items[line - 1].quantity : undefined;
           let message = '';
@@ -317,15 +346,17 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
           this.updateLiveRegions(line, message);
 
           const lineItem =
-            document.getElementById(`CartItem-${line}`) || document.getElementById(`CartDrawer-Item-${line}`);
+            document.getElementById(this.inDrawer ? `CartDrawer-Item-${line}` : `CartItem-${line}`);
           if (lineItem && lineItem.querySelector(`[name="${name}"]`)) {
-            cartDrawerWrapper
+            this.inDrawer && cartDrawerWrapper
               ? trapFocus(cartDrawerWrapper, lineItem.querySelector(`[name="${name}"]`))
               : lineItem.querySelector(`[name="${name}"]`).focus();
-          } else if (parsedState.item_count === 0 && cartDrawerWrapper?.querySelector('.drawer__inner-empty')) {
-            trapFocus(cartDrawerWrapper.querySelector('.drawer__inner-empty'), cartDrawerWrapper.querySelector('a'));
-          } else if (document.querySelector('.cart-item') && cartDrawerWrapper) {
-            trapFocus(cartDrawerWrapper, document.querySelector('.cart-item__name'));
+          } else if (this.inDrawer && parsedState.item_count === 0 && cartDrawerWrapper?.querySelector('.drawer__inner-empty')) {
+            trapFocus(cartDrawerWrapper.querySelector('.drawer__inner-empty'), cartDrawerWrapper.querySelector('.drawer__inner-empty .drawer__close'));
+          } else if (this.inDrawer && cartDrawerWrapper?.querySelector('.cart-item__name')) {
+            trapFocus(cartDrawerWrapper, cartDrawerWrapper.querySelector('.cart-item__name'));
+          } else if (!this.inDrawer && parsedState.item_count === 0) {
+            this.querySelector('.cart__empty-text')?.focus();
           }
         });
 
@@ -333,7 +364,7 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
       })
       .catch((e) => {
         this.querySelectorAll('.loading__spinner').forEach((overlay) => overlay.classList.add('hidden'));
-        const errors = document.getElementById('cart-errors') || document.getElementById('CartDrawer-CartErrors');
+        if (quantityInput?.isConnected) quantityInput.value = quantityInput.defaultValue;
         if (errors) errors.textContent = window.cartStrings.error;
         this.dispatchCartErrorEvent(window.cartStrings.error, 'SERVICE_UNAVAILABLE');
         linesUpdateDeferred?.reject(e);
@@ -387,13 +418,13 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
 
   updateLiveRegions(line, message) {
     const lineItemError =
-      document.getElementById(`Line-item-error-${line}`) || document.getElementById(`CartDrawer-LineItemError-${line}`);
+      document.getElementById(this.inDrawer ? `CartDrawer-LineItemError-${line}` : `Line-item-error-${line}`);
     if (lineItemError) lineItemError.querySelector('.cart-item__error-text').textContent = message;
 
     this.lineItemStatusElement.setAttribute('aria-hidden', true);
 
     const cartStatus =
-      document.getElementById('cart-live-region-text') || document.getElementById('CartDrawer-LiveRegionText');
+      document.getElementById(this.inDrawer ? 'CartDrawer-LiveRegionText' : 'cart-live-region-text');
     cartStatus.setAttribute('aria-hidden', false);
 
     setTimeout(() => {
@@ -406,7 +437,7 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
   }
 
   enableLoading(line) {
-    const mainCartItems = document.getElementById('main-cart-items') || document.getElementById('CartDrawer-CartItems');
+    const mainCartItems = document.getElementById(this.inDrawer ? 'CartDrawer-CartItems' : 'main-cart-items');
     mainCartItems.classList.add('cart__items--disabled');
 
     const cartItemElements = this.querySelectorAll(`#CartItem-${line} .loading__spinner`);
@@ -419,7 +450,7 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
   }
 
   disableLoading(line) {
-    const mainCartItems = document.getElementById('main-cart-items') || document.getElementById('CartDrawer-CartItems');
+    const mainCartItems = document.getElementById(this.inDrawer ? 'CartDrawer-CartItems' : 'main-cart-items');
     mainCartItems.classList.remove('cart__items--disabled');
 
     const cartItemElements = this.querySelectorAll(`#CartItem-${line} .loading__spinner`);
@@ -453,6 +484,9 @@ if (!customElements.get('cart-note')) {
                   throw Object.assign(new Error(cart?.errors), { code: 'INVALID' });
                 }
 
+                document.querySelectorAll('cart-note textarea').forEach((field) => {
+                  if (field !== event.target && field !== document.activeElement) field.value = cart.note ?? newNote;
+                });
                 if (noteDeferred) {
                   const { CartNoteUpdateEvent } = window.StandardEvents || {};
                   if (CartNoteUpdateEvent) {
@@ -462,6 +496,9 @@ if (!customElements.get('cart-note')) {
                 CartPerformance.measureFromEvent('note-update:user-action', event);
               })
               .catch((e) => {
+                const target = this.closest('cart-drawer') ? 'CartDrawer-CartErrors' : 'cart-errors';
+                const region = document.getElementById(target);
+                if (region) region.textContent = window.cartStrings.error;
                 noteDeferred?.reject(e);
                 const { CartErrorEvent } = window.StandardEvents || {};
                 if (CartErrorEvent) {

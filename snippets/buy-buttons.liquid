@@ -75,9 +75,10 @@
           -%}
           <button
             id="ProductSubmitButton-{{ section_id }}"
+            data-bag-label="{{ section.settings.bag_text | escape }}"
             type="submit"
             name="add"
-            class="product-form__submit button button--full-width {% if show_dynamic_checkout %}button--secondary{% else %}button--primary{% endif %}"
+            class="product-form__submit button button--full-width {% if show_dynamic_checkout and section.settings.solid != true %}button--secondary{% else %}button--primary{% endif %}"
             {% if product.selected_or_first_available_variant.available == false
               or quantity_rule_soldout
               or product.selected_or_first_available_variant == null
@@ -91,7 +92,8 @@
               {%- elsif product.selected_or_first_available_variant.available == false or quantity_rule_soldout -%}
                 {{ 'products.product.sold_out' | t }}
               {%- else -%}
-                {{ 'products.product.add_to_cart' | t }}
+                {% assign translated_label = 'products.product.add_to_cart' | t %}
+                {{ section.settings.bag_text | default: translated_label | escape }}
               {%- endif -%}
             </span>
             {%- render 'loading-spinner' -%}

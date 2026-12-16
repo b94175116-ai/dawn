@@ -1,0 +1,16 @@
+{% doc %}
+  Shared bag destination.
+  @param {boolean} [empty_bag] - Render the empty state button
+{% enddoc %}
+{% liquid
+  assign visible = settings.bag_return
+  if empty_bag
+    assign visible = settings.bag_empty_link
+  endif
+  assign fallback = 'general.continue_shopping' | t
+%}
+{% if visible %}
+  <a href="{{ settings.bag_url | default: routes.all_products_collection_url | escape }}" class="{% if empty_bag %}button{% else %}underlined-link capri-return{% endif %}">
+    {{ settings.bag_label | default: fallback | escape }}
+  </a>
+{% endif %}

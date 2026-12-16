@@ -69,7 +69,8 @@ if (!customElements.get('product-form')) {
               return;
             } else if (!this.cart) {
               this.resolveCartLinesUpdate(linesUpdateDeferred);
-              window.location = window.routes.cart_url;
+              if (window.capriNavigate) window.capriNavigate(window.routes.cart_url);
+              else window.location = window.routes.cart_url;
               return;
             }
 
@@ -141,7 +142,7 @@ if (!customElements.get('product-form')) {
           if (text) this.submitButtonText.textContent = text;
         } else {
           this.submitButton.removeAttribute('disabled');
-          this.submitButtonText.textContent = window.variantStrings.addToCart;
+          this.submitButtonText.textContent = this.submitButton.dataset.bagLabel || window.variantStrings.addToCart;
         }
       }
 

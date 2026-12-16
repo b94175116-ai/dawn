@@ -25,7 +25,24 @@
   {%- endstyle -%}
 {%- endif -%}
 
+{% liquid
+  assign display_campaign = true
+  if section.settings.hide_blank and request.design_mode == false
+    assign display_campaign = false
+    for slide in section.blocks
+      if slide.settings.image != blank or slide.settings.film != blank or slide.settings.heading != blank or slide.settings.subheading != blank or slide.settings.button_label != blank or slide.settings.second_label != blank
+        assign display_campaign = true
+        break
+      endif
+    endfor
+  endif
+%}
+{% if display_campaign %}
 <slideshow-component
+  {% if template.name == 'collection' %}data-panorama{% endif %}
+  style="--panorama:{{ section.settings.panorama }}vw;--phone-panorama:{{ section.settings.phone_panorama }}vw;--fade-time: {{ section.settings.duration }}ms; --mobile-space: {{ section.settings.mobile_space }}px; padding-block: {{ section.settings.space }}px"
+  {% if section.settings.fade %}data-fade{% endif %}
+  {% unless section.settings.controls or section.settings.auto_rotate %}data-quiet{% endunless %}
   class="slider-mobile-gutter{% if section.settings.layout == 'grid' %} page-width{% endif %}{% if section.settings.show_text_below %} mobile-text-below{% endif %}"
   role="region"
   aria-roledescription="{{ 'sections.slideshow.carousel' | t }}"
@@ -114,6 +131,10 @@
       <div
         class="slideshow__slide grid__item grid--1-col slider__slide"
         id="Slide-{{ section.id }}-{{ forloop.index }}"
+        {% if template.suffix == "studio" %}data-cover="{{ block.id }}"{% endif %}
+        {% if block.settings.film != blank and section.settings.slide_height == 'adapt_image' %}
+          style="aspect-ratio: {{ block.settings.film.aspect_ratio }}"
+        {% endif %}
         {{ block.shopify_attributes }}
         role="group"
         aria-roledescription="{{ 'sections.slideshow.slide' | t }}"
@@ -121,7 +142,9 @@
         tabindex="-1"
       >
         <div class="slideshow__media banner__media media{% if block.settings.image == blank %} placeholder{% endif %}{% if section.settings.image_behavior != 'none' %} animate--{{ section.settings.image_behavior }}{% endif %}">
-          {%- if block.settings.image -%}
+          {%- if block.settings.film != blank -%}
+            {{ block.settings.film | video_tag: image_size: '1800x', loop: block.settings.repeat, muted: block.settings.mute, playsinline: true, preload: 'metadata', controls: true }}
+          {%- elsif block.settings.image -%}
             {%- liquid
               assign height = block.settings.image.width | divided_by: block.settings.image.aspect_ratio | round
               if section.settings.image_behavior == 'ambient'
@@ -132,10 +155,18 @@
                 assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
               endif
               assign fetch_priority = 'auto'
-              if section.index == 1
+              if section.index == 1 and forloop.first
                 assign fetch_priority = 'high'
               endif
             -%}
+            {%- if block.settings.mobile_image != blank -%}
+              <picture class="capri-picture" style="--mobile-focus: {{ block.settings.mobile_image.presentation.focal_point | default: '50% 50%' }}">
+                <source
+                  media="(max-width: 749px)"
+                  srcset="{{ block.settings.mobile_image | image_url: width: 750 }} 750w, {{ block.settings.mobile_image | image_url: width: 1500 }} 1500w"
+                  sizes="100vw"
+                >
+            {%- endif -%}
             {%- if forloop.first %}
               {{
                 block.settings.image
@@ -149,7 +180,12 @@
                 | image_tag: loading: 'lazy', height: height, sizes: sizes, widths: widths
               }}
             {%- endif -%}
-          {%- else -%}
+            {%- if block.settings.mobile_image != blank -%}
+              </picture>
+            {%- endif -%}
+          {%- elsif section.settings.slide_height == 'screen' -%}
+            <div class="capri-backdrop color-{{ block.settings.color_scheme }}"></div>
+          {%- elsif request.design_mode -%}
             {%- assign placeholder_slide = forloop.index | modulo: 2 -%}
             {%- if placeholder_slide == 1 -%}
               {{ 'hero-apparel-2' | placeholder_svg_tag: 'placeholder-svg' }}
@@ -158,7 +194,21 @@
             {%- endif -%}
           {%- endif -%}
         </div>
-        <div class="slideshow__text-wrapper banner__content banner__content--{{ block.settings.box_align }} page-width{% if block.settings.show_text_box == false %} banner--desktop-transparent{% endif %}{% if settings.animations_reveal_on_scroll and forloop.index == 1 %} scroll-trigger animate--slide-in{% endif %}">
+        {% if block.settings.film != blank %}
+          <button
+            type="button"
+            class="capri-play color-{{ block.settings.color_scheme }}"
+            data-start="{{ block.settings.play }}"
+            aria-label="{{ 'products.product.media.play_video' | t }}"
+            aria-pressed="false"
+            hidden
+          ><span aria-hidden="true">▶</span></button>
+        {% endif %}
+        {% if block.settings.link != blank and block.settings.cover_label != blank and block.settings.button_label == blank and block.settings.second_label == blank %}
+          <a class="capri-cover" href="{{ block.settings.link | escape }}" aria-label="{{ block.settings.cover_label | escape }}"></a>
+        {% endif %}
+        {% if block.settings.heading != blank or block.settings.subheading != blank or block.settings.button_label != blank or block.settings.second_label != blank %}
+        <div {% if block.settings.ink != blank %}style="--campaign-text: {{ block.settings.ink }}"{% endif %} class="slideshow__text-wrapper banner__content banner__content--{{ block.settings.box_align }} page-width{% if block.settings.show_text_box == false %} banner--desktop-transparent{% endif %}{% if settings.animations_reveal_on_scroll and forloop.index == 1 %} scroll-trigger animate--slide-in{% endif %}">
           <div class="slideshow__text banner__box content-container content-container--full-width-mobile color-{{ block.settings.color_scheme }} gradient slideshow__text--{{ block.settings.text_alignment }} slideshow__text-mobile--{{ block.settings.text_alignment_mobile }}">
             {%- if block.settings.heading != blank -%}
               <h2 class="banner__heading inline-richtext {{ block.settings.heading_size }}">
@@ -170,8 +220,9 @@
                 <p>{{ block.settings.subheading }}</p>
               </div>
             {%- endif -%}
-            {%- if block.settings.button_label != blank -%}
+            {%- if block.settings.button_label != blank or block.settings.second_label != blank -%}
               <div class="banner__buttons">
+                {% if block.settings.button_label != blank %}
                 <a
                   {% if block.settings.link %}
                     href="{{ block.settings.link }}"
@@ -182,10 +233,17 @@
                 >
                   {{- block.settings.button_label | escape -}}
                 </a>
+                {% endif %}
+                {% if block.settings.second_label != blank and block.settings.second_link != blank %}
+                  <a class="button button--secondary" href="{{ block.settings.second_link | escape }}">{{ block.settings.second_label | escape }}</a>
+                {% endif %}
               </div>
             {%- endif -%}
           </div>
         </div>
+        {% else %}
+          <div class="banner__content capri-empty" aria-hidden="true"></div>
+        {% endif %}
       </div>
     {%- endfor -%}
   </div>
@@ -256,6 +314,7 @@
     </div>
   {%- endif -%}
 </slideshow-component>
+{% endif %}
 
 {%- if request.design_mode -%}
   <script src="{{ 'theme-editor.js' | asset_url }}" defer="defer"></script>
@@ -270,6 +329,14 @@
     "groups": ["header", "footer"]
   },
   "settings": [
+    {"type": "range", "id": "panorama", "label": "Collection height (vw)", "min": 24, "max": 60, "step": 2, "default": 30},
+    {"type": "range", "id": "phone_panorama", "label": "Mobile collection height (vw)", "min": 56, "max": 120, "step": 4, "default": 84},
+    {"type": "checkbox", "id": "hide_blank", "label": "Hide unconfigured campaign", "default": false},
+    {"type": "checkbox", "id": "fade", "label": "Fade between slides", "default": true},
+    {"type": "range", "id": "duration", "label": "Fade duration (ms)", "default": 450, "min": 100, "max": 1000, "step": 50},
+    {"type": "checkbox", "id": "controls", "label": "Show controls (always available on focus and autoplay)", "default": true},
+    {"type": "range", "id": "space", "label": "Vertical padding (px)", "default": 0, "min": 0, "max": 100, "step": 4},
+    {"type": "range", "id": "mobile_space", "label": "Mobile vertical padding (px)", "default": 0, "min": 0, "max": 100, "step": 4},
     {
       "type": "select",
       "id": "layout",
@@ -290,6 +357,10 @@
       "type": "select",
       "id": "slide_height",
       "options": [
+        {
+          "value": "screen",
+          "label": "Full screen"
+        },
         {
           "value": "adapt_image",
           "label": "t:sections.slideshow.settings.slide_height.options__1.label"
@@ -390,6 +461,19 @@
       "name": "t:sections.slideshow.blocks.slide.name",
       "limit": 5,
       "settings": [
+        {"type": "video", "id": "film", "label": "Background video", "info": "Overrides images. Use silent footage for linked slides."},
+        {"type": "checkbox", "id": "play", "label": "Autoplay muted video", "default": false},
+        {"type": "checkbox", "id": "repeat", "label": "Loop video", "default": true},
+        {"type": "checkbox", "id": "mute", "label": "Mute manual playback", "default": true},
+        {"type": "color", "id": "ink", "label": "Custom text color"},
+        {"type": "text", "id": "second_label", "label": "Second button"},
+        {"type": "url", "id": "second_link", "label": "Second link"},
+        {"type": "text", "id": "cover_label", "label": "Whole slide link label", "info": "Uses first link when both buttons are blank. Leave blank to disable."},
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile crop (requires main image)"
+        },
         {
           "type": "image_picker",
           "id": "image",
@@ -575,6 +659,7 @@
     }
   ],
   "presets": [
+    {"name": "CAPRI campaign", "settings": {"slide_height": "screen", "show_text_below": false}, "blocks": [{"type": "slide", "settings": {"heading": "", "subheading": "", "button_label": "", "show_text_box": false, "color_scheme": "scheme-4"}}]},
     {
       "name": "t:sections.slideshow.presets.name",
       "blocks": [

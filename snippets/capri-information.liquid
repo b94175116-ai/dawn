@@ -1,0 +1,54 @@
+{% doc %}
+  Product-specific content with optional editor fallbacks.
+  @param {block} block - Product detail or guide
+  @param {product} product - Current product
+{% enddoc %}
+{% if block.type == 'capri_guide' %}
+  {% liquid
+    assign guide = product.metafields.custom.size_guide.value | default: block.settings.page
+    assign notes = product.metafields.custom.size_notes
+    assign label = block.settings.label | default: guide.title
+  %}
+  {% if label != blank %}
+    {% if guide.content != blank or notes.value != blank or block.settings.notes != blank %}
+      <capri-guide class="quick-add-hidden" {{ block.shopify_attributes }}>
+        <button type="button" class="link" aria-haspopup="dialog" aria-controls="Guide-{{ block.id }}">
+          {{ label | escape }}
+        </button>
+        <dialog id="Guide-{{ block.id }}" aria-labelledby="GuideTitle-{{ block.id }}">
+          <div class="capri-guide-head">
+            <h2 id="GuideTitle-{{ block.id }}" class="h2">{{ label | escape }}</h2>
+            <button type="button" autofocus aria-label="{{ 'accessibility.close' | t }}">
+              {{ 'icon-close.svg' | inline_asset_content }}
+            </button>
+          </div>
+          <div class="rte capri-guide-content" tabindex="0">
+            {{ guide.content }}
+            {% if notes.value != blank %}
+              {{ notes | metafield_tag }}
+            {% else %}
+              {{ block.settings.notes }}
+            {% endif %}
+          </div>
+        </dialog>
+      </capri-guide>
+    {% endif %}
+  {% endif %}
+{% else %}
+  {% assign detail = product.metafields.custom[block.settings.source] %}
+  {% if detail.value != blank or block.settings.content != blank %}
+    <details class="capri-detail" {{ block.shopify_attributes }}>
+      <summary>
+        {{ block.settings.heading | default: block.settings.source | escape }}
+        <span aria-hidden="true"></span>
+      </summary>
+      <div class="rte">
+        {% if detail.value != blank %}
+          {{ detail | metafield_tag }}
+        {% else %}
+          {{ block.settings.content }}
+        {% endif %}
+      </div>
+    </details>
+  {% endif %}
+{% endif %}
