@@ -40,7 +40,7 @@
   view-event-payload="{{ collection | standard_event_data: 'view' | escape }}"
   data-collection-id="{{ collection.id }}"
 >
-  <div class="capri-catalog{% unless section.settings.labels %} quiet-titles{% endunless %}{% unless section.settings.prices %} quiet-prices{% endunless %}{% unless section.settings.count %} capri-no-count{% endunless %} section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}">
+  <div class="capri-catalog{% unless section.settings.labels %} quiet-titles{% endunless %}{% unless section.settings.prices %} quiet-prices{% endunless %}{% unless section.settings.count %} capri-no-count{% endunless %} section-{{ section.id }}-padding gradient color-{{ section.settings.color_scheme }}" data-card-motion="{{ section.settings.card_motion }}" style="--capri-gap-mobile:{{ section.settings.grid_gap_mobile }}px;--capri-gap-desktop:{{ section.settings.grid_gap_desktop }}px;--capri-row-gap:{{ section.settings.grid_row_gap }}px">
     {% if section.settings.rail %}
       <div class="capri-layout" style="--rail:{{ section.settings.rail_width }}px;--rail-gap:{{ section.settings.rail_gap }}px">
         <nav class="capri-rail{% if section.settings.rail_names %} named{% endif %}" aria-label="{{ 'sections.collection_template.title' | t | escape }}">
@@ -236,6 +236,11 @@
     {"type": "text", "id": "empty_text", "label": "Empty collection message"},
     {"type": "url", "id": "empty_link", "label": "Empty collection link"},
     {"type": "text", "id": "empty_label", "label": "Empty link label"},
+    {"type": "header", "content": "CAPRI collection layout"},
+    {"type": "range", "id": "grid_gap_desktop", "label": "Desktop product spacing", "min": 4, "max": 40, "step": 2, "default": 16, "unit": "px"},
+    {"type": "range", "id": "grid_gap_mobile", "label": "Mobile product spacing", "min": 4, "max": 24, "step": 2, "default": 10, "unit": "px"},
+    {"type": "range", "id": "grid_row_gap", "label": "Product row spacing", "min": 12, "max": 60, "step": 4, "default": 28, "unit": "px"},
+    {"type": "select", "id": "card_motion", "label": "Product hover motion", "default": "lift", "options": [{"value": "none", "label": "None"}, {"value": "lift", "label": "Subtle lift"}]},
     {"type": "checkbox", "id": "edge", "label": "Edge-to-edge products", "default": false},
     {
       "type": "range",
